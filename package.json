@@ -43,6 +43,8 @@
     "eslint-config-next": "16.2.10",
     "shadcn": "^4.13.0",
     "tailwindcss": "^4",
+    "turbo": "^2.11.13",
     "typescript": "^5"
-  }
+  },
+  "packageManager": "npm@11.19.0"
 }
