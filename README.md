@@ -57,7 +57,7 @@ better-auth com **sessão anônima preguiçosa**: `ensureSession()` só cria a s
 
 | Camada | Stack |
 |--------|-------|
-| Framework | [Next.js 16](https://nextjs.org/) (App Router, `output: standalone`) |
+| Framework | [Next.js 16](https://nextjs.org/) (App Router) |
 | UI | React 19 + [React Compiler](https://react.dev/learn/react-compiler) (memoização automática, sem `useMemo`/`useCallback` manuais) |
 | Estado do fluxo | [XState v5](https://stately.ai/docs) (`@xstate/react`) |
 | Estilo | [Tailwind CSS 4](https://tailwindcss.com/) + [shadcn/ui](https://ui.shadcn.com/) sobre [Base UI](https://base-ui.com/) |
@@ -67,7 +67,7 @@ better-auth com **sessão anônima preguiçosa**: `ensureSession()` só cria a s
 | Validação de mídia | [file-type](https://github.com/sindresorhus/file-type) (magic bytes no browser) |
 | Tema / feedback | [next-themes](https://github.com/pacocoursey/next-themes) (light/dark) + [sonner](https://sonner.emilkowal.ski/) (toasts) |
 | Fontes | `next/font`: Bricolage Grotesque (display), Plus Jakarta Sans (corpo), JetBrains Mono (números) |
-| Deploy | Docker multi-stage (standalone, roda como `node` sem root) |
+| Deploy / CI | [Vercel](https://vercel.com/) (deploy via integração Git) + [Vercel CI](https://vercel.com/docs/ci) (`lint` e `build` via Turborepo a cada push) |
 
 A cópia da UI é em **português** (voz do produto: "squish", "espremer"); código e comentários em inglês.
 
@@ -103,8 +103,6 @@ npm run build   # production build
 npm run start   # serve o build
 npm run lint    # eslint
 ```
-
-Com Docker: `docker compose -f compose.dev.yml up` (build multi-stage, imagem standalone).
 
 ## Estrutura
 
