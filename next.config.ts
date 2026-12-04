@@ -3,7 +3,6 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   reactCompiler: true,
-  output: "standalone",
   experimental: {
     typedEnv: true,
     // Lets React's <ViewTransition> animate App Router navigations.
