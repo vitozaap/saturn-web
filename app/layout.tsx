@@ -1,33 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Bricolage_Grotesque,
-  JetBrains_Mono,
-  Plus_Jakarta_Sans,
-} from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner";
 import { Header } from "@/components/header";
 import { MotionProvider } from "@/components/motion-provider";
-import { Entrance } from "@/components/motion/entrance";
 import { Suspense } from "react";
 import { HeaderSkeleton } from "@/components/headerSkeleton";
 
-const bricolage = Bricolage_Grotesque({
-  subsets: ["latin"],
-  variable: "--font-bricolage",
-});
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-jakarta",
-});
-
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains",
-});
+const geistSans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
+const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 
 const description =
   "Converta, comprima, recorte e redimensione seus vídeos em um só lugar. Dê outra forma aos seus vídeos.";
@@ -72,16 +55,11 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="pt-BR"
       suppressHydrationWarning
-      className={cn(
-        "antialiased font-sans",
-        bricolage.variable,
-        jakarta.variable,
-        jetbrains.variable
-      )}
+      className={cn(geistSans.variable, geistMono.variable)}
     >
-      <body className="flex min-h-dvh flex-col md:h-dvh">
+      <body className="flex min-h-dvh flex-col">
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
@@ -90,14 +68,10 @@ export default function RootLayout({
         >
           <MotionProvider>
             <Toaster />
-            <div className="relative z-0 flex flex-1 flex-col bg-app-radial md:min-h-0">
-              <Entrance>
-                <Suspense fallback={<HeaderSkeleton />}>
-                  <Header />
-                </Suspense>
-              </Entrance>
-              {children}
-            </div>
+            <Suspense fallback={<HeaderSkeleton />}>
+              <Header />
+            </Suspense>
+            {children}
           </MotionProvider>
         </ThemeProvider>
       </body>
