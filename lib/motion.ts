@@ -41,6 +41,17 @@ export const squeeze: Transition = {
 
 type RiseProps = Pick<HTMLMotionProps<"div">, "initial" | "animate" | "transition">
 
+/**
+ * Screen entrance of the Proteu design system (§8): fade + 4px, 180ms, ease-out.
+ * No springs, no overshoot. Reduced motion is handled by MotionConfig.
+ */
+export const fadeIn: Pick<HTMLMotionProps<"div">, "initial" | "animate" | "exit" | "transition"> = {
+    initial: { opacity: 0, y: 4 },
+    animate: { opacity: 1, y: 0 },
+    exit: { opacity: 0, transition: { duration: 0.12, ease: "easeOut" } },
+    transition: { duration: 0.18, ease: "easeOut" },
+}
+
 /** Fade+rise entrance props for m.* elements; delay in seconds. */
 export const riseIn = (delay = 0): RiseProps => ({
     initial: { opacity: 0, y: 16 },

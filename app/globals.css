@@ -252,9 +252,12 @@
     background-size: 14px 14px;
     background-position: 7px 7px;
   }
-  .label-mono {
-    @apply font-mono text-2xs font-medium uppercase tracking-label text-muted-foreground;
-  }
+}
+
+/* A real utility (not a plain class) so Tailwind sorts it before single-property
+   utilities: `label-mono text-destructive` / `label-mono text-foreground` win. */
+@utility label-mono {
+  @apply font-mono text-2xs font-medium uppercase tracking-label text-muted-foreground;
 }
 
 /* Relevo dos botões default e destructive (referência: botões da Cloudflare).

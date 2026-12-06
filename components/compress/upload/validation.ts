@@ -1,8 +1,8 @@
-import { formatBytes } from "@/lib/format";
 import { validateMedia } from "@/lib/video";
 import z from "zod";
 
-export const MAX_SIZE = 524_288_000 // 500MB
+export const MAX_SIZE = 524_288_000 // 500 MB
+export const MAX_SIZE_LABEL = "500 MB"
 
 /** `accept` map for react-dropzone — the extensions the API's ffmpeg accepts. */
 export const ACCEPTED_TYPES = {
@@ -12,7 +12,7 @@ export const ACCEPTED_TYPES = {
 export const compressionSchema = z.object({
     file: z
         .file({ error: "Selecione um vídeo para comprimir." })
-        .max(MAX_SIZE, `O vídeo passa de ${formatBytes(MAX_SIZE)}.`)
+        .max(MAX_SIZE, `O vídeo passa de ${MAX_SIZE_LABEL}.`)
         .nonoptional("Selecione um vídeo para comprimir.")
         .superRefine(async (file, context) => {
             const isValid = await validateMedia(file)

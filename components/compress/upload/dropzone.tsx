@@ -1,109 +1,51 @@
 "use client"
-import { cn } from "@/lib/utils";
-import { useDropzone } from "react-dropzone";
-import { Button } from "@/components/ui/button";
-import { Logo } from "../../logo";
-import { useController, useFormContext } from "react-hook-form";
-import { toast } from "sonner";
-import { m } from "motion/react";
-import { pop } from "@/lib/motion";
-import { Tap } from "@/components/motion/tap";
-import { ACCEPTED_TYPES, ICompressionForm, MAX_SIZE } from "./validation";
-import { describeRejections } from "./rejection";
 
+import type { DropzoneState } from "react-dropzone"
 
-export default function Dropzone({ className }: { className?: string }) {
-    const { setError, clearErrors } = useFormContext<ICompressionForm>()
-    const { field: { onChange } } = useController<ICompressionForm, "file">({ name: "file" })
-    const { getRootProps, getInputProps, rootRef, open, isDragActive } = useDropzone({
-        multiple: false,
-        accept: ACCEPTED_TYPES,
-        maxSize: MAX_SIZE,
-        // A 0-byte file decodes into nothing and would only fail on the worker.
-        minSize: 1,
-        onDrop: (acceptedFiles, fileRejections) => {
-            const rejection = describeRejections(fileRejections)
-            if (rejection) {
-                // The file never enters the form, so the schema would report a
-                // missing value instead of the real reason. Keep the previous
-                // selection and surface the reason on the field itself.
-                setError("file", { type: "dropzone", message: rejection })
-                toast.error("Não foi possível enviar o arquivo", { description: rejection })
-                return
-            }
+import { Logo } from "@/components/logo"
+import { cn } from "@/lib/utils"
 
-            const [file] = acceptedFiles
-            if (!file) return
+type DropzoneProps = Pick<DropzoneState, "getRootProps" | "getInputProps" | "isDragActive"> & {
+    invalid?: boolean
+    className?: string
+}
 
-            clearErrors("file")
-            onChange(file)
-            rootRef.current?.closest("form")?.requestSubmit()
-        },
-        // Thrown by the File System Access API (permission denied, file moved
-        // between the picker and the read). Without this it is swallowed.
-        onError: () => {
-            const message = "Não foi possível ler o arquivo. Tente selecioná-lo de novo."
-            setError("file", { type: "dropzone", message })
-            toast.error("Não foi possível enviar o arquivo", { description: message })
-        },
-    });
-
-    // `getRootProps()` is generic (`<T extends DropzoneRootProps>`) and with
-    // no argument resolves to the full `DropzoneRootProps` interface — every
-    // optional DOM handler in `HTMLAttributes`, not just the handful it sets
-    // at runtime. That collides with Motion's pointer-based gesture props of
-    // the same name on `m.div` (onDrag, onDragStart, onDragEnd,
-    // onAnimationStart, ...). Pulling out only the keys react-dropzone
-    // actually assigns (verified against its source) avoids spreading the
-    // rest of that broad type.
-    const { onKeyDown, onFocus, onBlur, onClick, onDragEnter, onDragOver, onDragLeave, onDrop, role, tabIndex } = getRootProps()
-
+/**
+ * Drop area of the Início card. The dropzone hook lives in the form (the
+ * "Escolher arquivo" button outside this box opens the same picker).
+ */
+export default function Dropzone({ getRootProps, getInputProps, isDragActive, invalid, className }: DropzoneProps) {
     return (
-        <div className={cn("flex w-full flex-col gap-3", className)}>
-            <m.div
-                layoutId="uploader-card"
-                animate={{ scale: isDragActive ? 1.04 : 1 }}
-                transition={pop}
-                className={
-                    cn(
-                        "flex flex-col flex-1 min-h-40 w-full bg-primary/2.5 cursor-pointer hover:bg-primary/10 p-2 items-center justify-center border-dashed border-2 border-primary/70 rounded-xl",
-                        isDragActive && "border-primary bg-primary/10",
-                    )}
-                // react-dropzone types `rootRef` as `RefObject<HTMLElement>`;
-                // it is always attached to this div, so `HTMLDivElement` is
-                // safe here even though the ref's declared element type is
-                // wider.
-                ref={rootRef as React.RefObject<HTMLDivElement>}
-                role={role}
-                tabIndex={tabIndex}
-                onKeyDown={onKeyDown}
-                onFocus={onFocus}
-                onBlur={onBlur}
-                onClick={onClick}
-                onDragEnter={onDragEnter}
-                onDragOver={onDragOver}
-                onDragLeave={onDragLeave}
-                onDrop={onDrop}>
-                <input {...getInputProps()} />
-                <div className="flex flex-col gap-2 items-center text-center">
-                    <Logo size="mark" />
-                    <div className="flex flex-col gap-1 items-center">
-                        <h1 className="text-lg sm:text-xl font-bold">
-                            <span className="sm:hidden">Toque para escolher um vídeo</span>
-                            <span className="hidden sm:inline">Arraste um vídeo aqui</span>
-                        </h1>
-                        <p className="text-muted-foreground text-sm">
-                            <span className="sm:hidden">a gente espreme pra você</span>
-                            <span className="hidden sm:inline">Ou clique na área para selecionar o arquivo.</span>
-                        </p>
-                    </div>
-                </div>
-            </m.div>
-            <Tap className="w-full sm:hidden">
-                <Button type="button" size="lg" className="w-full" onClick={open}>
-                    Escolher arquivo
-                </Button>
-            </Tap>
+        <div
+            {...getRootProps({
+                "aria-label": "Escolher um vídeo para comprimir",
+                "aria-invalid": invalid || undefined,
+            })}
+            className={cn(
+                "group relative flex min-h-[184px] cursor-pointer flex-col items-center justify-center gap-3 rounded-lg border-[1.5px] border-dashed border-input bg-card bg-dots px-4 py-6 text-center outline-none transition-colors hover:border-foreground hover:bg-signal-soft focus-visible:ring-3 focus-visible:ring-ring/45 md:min-h-[232px] md:gap-4 md:px-6 md:py-8",
+                isDragActive && "border-foreground bg-signal-soft",
+                invalid && "border-destructive hover:border-destructive",
+                className
+            )}
+        >
+            <input {...getInputProps()} />
+            <span className="origin-bottom rounded-[calc(var(--radius-lg)+4px)] bg-card p-2.5 shadow-[0_0_0_1px_var(--border),0_6px_16px_-8px_rgb(17_17_16/0.25)] group-hover:animate-squish">
+                <Logo size="mark" />
+            </span>
+            <span className="flex flex-col gap-1">
+                <span className="text-base font-semibold tracking-tight md:text-lg">
+                    <span className="md:hidden">Toque para escolher um vídeo</span>
+                    <span className="hidden md:inline">Arraste um vídeo aqui</span>
+                </span>
+                <span className="text-sm text-muted-foreground">
+                    <span className="md:hidden">Do rolo da câmera ou dos seus arquivos.</span>
+                    <span className="hidden md:inline">Ou clique na área para selecionar o arquivo.</span>
+                </span>
+            </span>
+            {/* Lists only the main formats; the real check is ALLOWED in lib/video.ts. */}
+            <span className="label-mono rounded-sm bg-card px-2 py-1 shadow-[0_0_0_1px_var(--border)]">
+                <span className="hidden md:inline">MP4 · MOV · WEBM · MKV · AVI — </span>até 500 MB
+            </span>
         </div>
     )
 }

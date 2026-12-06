@@ -2,15 +2,25 @@ const KB = 1024
 const MB = KB * 1024
 const GB = MB * 1024
 
+const oneDecimal = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+const upToTwo = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 2 })
+
+/** "248,3 MB", "1,24 GB", "512 KB": pt-BR decimal comma and a space before the unit (§10). */
 export function formatBytes(bytes: number) {
     if (bytes >= GB) {
         const value = bytes / GB
-        const rounded = value >= 10 ? Math.round(value) : Math.round(value * 10) / 10
-        return `${rounded} GB`
+        return `${value >= 10 ? oneDecimal.format(value) : upToTwo.format(value)} GB`
     }
-    if (bytes >= MB) return `${Math.round(bytes / MB)} MB`
+    if (bytes >= MB) return `${oneDecimal.format(bytes / MB)} MB`
     if (bytes <= 0) return "0 KB"
     return `${Math.max(1, Math.round(bytes / KB))} KB`
+}
+
+/** "~22 s", "~3 min". */
+export function formatEta(seconds: number) {
+    if (!Number.isFinite(seconds) || seconds < 0) return ""
+    if (seconds < 60) return `~${Math.max(1, Math.round(seconds))} s`
+    return `~${Math.round(seconds / 60)} min`
 }
 
 
@@ -63,7 +73,9 @@ export function truncateFilename(filename: string, max = 32) {
 }
 
 export function videoFormatLabel(contentType: string) {
-    if (contentType === "video/webm") return "WebM"
+    if (contentType === "video/webm") return "WEBM"
     if (contentType === "video/quicktime") return "MOV"
+    if (contentType === "video/x-matroska" || contentType === "video/matroska") return "MKV"
+    if (contentType === "video/x-msvideo" || contentType === "video/vnd.avi") return "AVI"
     return "MP4"
 }
