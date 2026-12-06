@@ -2,11 +2,11 @@
 
 # CLAUDE.md
 
-Guidance for working in this repository (the **web frontend** of Squish, the video compressor project).
+Guidance for working in this repository (the **web frontend** of **Proteu**, formerly "Squish").
 
 ## What this is
 
-Squish compresses videos in the cloud: users upload via S3 presigned URLs, Fargate workers run ffmpeg, and the result is downloaded back via presigned URLs. This package (`web/`) is the Next.js frontend; `../api/` is the NestJS control-plane API (auth, presigned URLs, compression lifecycle in Postgres).
+Proteu is a media toolkit: everything you do with a video (convert, compress, crop, resize), and images later. Compression is the first tool shipped. Users upload via S3 presigned URLs, workers (`../worker/`) run ffmpeg, and the result is downloaded back via presigned URLs. This package is the Next.js frontend; `../backend/` is the NestJS control-plane API (auth, presigned URLs, compression lifecycle in Postgres).
 
 ## Tech stack
 
@@ -16,21 +16,24 @@ Squish compresses videos in the cloud: users upload via S3 presigned URLs, Farga
 
 ## Design source of truth
 
-The UI follows the Claude Design project **"Compressor de vídeo web"** (`https://claude.ai/design/p/e10bda9c-661e-42d8-bb2a-aea102d31b50`), file **`Squish - Final.dc.html`** — read it via the claude_design MCP / DesignSync tool. Key facts:
+**`docs/design-system.md`** (pt-BR) is the visual source of truth for the redesign. Read it before touching UI. It replaces the old purple design (Claude Design project "Compressor de vídeo web", Bricolage/Jakarta/JetBrains, rotated badges, confetti); ignore that direction everywhere.
 
-- **Screens:** Landing (hero + drag-and-drop upload, MP4/WebM/MOV up to **500 MB**), Compressing (two phases: "Enviando" with real upload % bar, then "Comprimindo" with an indeterminate pulsing bar + rotating status lines — no MB/ETA numbers; cancel only during upload; error card with retry), Result (before/after + download + 24h-retention notice + signup invite banner; no output-format selector), History (table with stats, per-row download/copy-link/delete — no recompress; "Expirado" state for expired rows), plus a bottom toast.
-- **Look:** purple primary (`#7C3AED`), light/dark themes via CSS variables, playful rotated badges/confetti. Fonts: Bricolage Grotesque (display), Plus Jakarta Sans (body), JetBrains Mono (numbers/meta).
-- UI copy is in **Portuguese** (product voice: "squish", "espremer").
-- **Retention:** compressed files are deleted after **1 day** (API cron marks rows `EXPIRED` and removes S3 objects — `api/src/modules/cleanup/cleanup.service.ts`). The UI surfaces this ("Disponível por 24h", "Expirado" rows).
+- Reference screens: Doop canvas `hLcPE-LTNr` (pages "Proteu — Desktop", "Proteu — Mobile", "Proteu — Escuro", "Proteu — Marca & Social"). Frame IDs are listed in the doc.
+- Look: monochrome zinc/ink, one yellow `signal` accent, Geist + Geist Mono, squircle corners, light and dark from the same tokens.
+- Logo "Gota": the `Logo`/`LogoMark` code is in section 1 of the doc and replaces `components/logo.tsx` and `public/logo/*.svg` (old Squish marks).
+- Brand files already wired: `app/favicon.ico`, `app/icon.svg`, `app/apple-icon.png`, `app/opengraph-image.png`, `app/twitter-image.png`, `app/manifest.ts`, `public/icons/`. Brand kit for social in `docs/brand/`.
+- Compressing screen: "Enviando" shows the real upload %; "Comprimindo" shows the **real compression %** from the SSE `progress` field (yellow striped bar + big mono number), and falls back to the indeterminate bar while `progress` is `null`. Cancel only during upload.
+- UI copy is in **Portuguese**. Product voice: "comprimir", "dar outra forma". Never "espremer"/"squish", never "Grátis · rápido · sem marca d'água".
+- **Retention:** compressed files are deleted after **1 day** (API cron marks rows `EXPIRED` and removes S3 objects — `backend/src/modules/cleanup/cleanup.service.ts`). The UI surfaces this ("Disponível por 24h", "Expirado" rows).
 
 ## API (backend contract)
 
-Base: NestJS API in `../api` (Swagger at its root). Auth via better-auth session cookies (`/api/auth/*` routes handled by better-auth). Endpoints:
+Base: NestJS API in `../backend` (Swagger at its root). Auth via better-auth session cookies (`/api/auth/*` routes handled by better-auth). Endpoints:
 
 - `POST /compressor` — create compression (`PENDING_UPLOAD`), returns presigned S3 upload URL. Client then PUTs the file to S3.
 - `POST /compressor/confirm-upload` — after upload, transitions the row to `QUEUED`.
 - `GET /compressor` — list the user's compressions.
-- `SSE /compressor/:id/stream` — status stream; emits on each change, closes at `COMPLETED`/`FAILED`.
+- `SSE /compressor/:id/stream` — status stream; emits on each change, closes at `COMPLETED`/`FAILED`. Each event is `{ status, progress, compression }`: `progress` is an integer 0–100 while `PROCESSING` (`null` until the worker reports one, always `null` in other statuses); `compression` is the full row only on the final event.
 - `POST /compressor/download` — presigned S3 download URL for a `COMPLETED` compression.
 
 Status lifecycle: `PENDING_UPLOAD → QUEUED → PROCESSING → COMPLETED | FAILED`, plus `EXPIRED` set by the cleanup crons (stale uploads/failures after 5 min; completed files after 1 day). File sizes are BigInt (serialized as strings); compression ratio is derived (`outputSize / sourceSize`), never stored. Note: `POST /compressor/download` returns the presigned URL as plain text, not JSON.
