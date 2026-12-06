@@ -1,8 +1,9 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "cn"
 import { OTPInput, OTPInputContext } from "input-otp"
+
+import { cn } from "@/lib/utils"
 
 function InputOTP({
   className,
@@ -15,7 +16,7 @@ function InputOTP({
     <OTPInput
       data-slot="input-otp"
       containerClassName={cn(
-        "cn-input-otp flex w-full items-center has-disabled:opacity-50",
+        "group/otp flex items-center justify-center gap-2.5 has-disabled:opacity-50",
         containerClassName
       )}
       spellCheck={false}
@@ -26,15 +27,10 @@ function InputOTP({
 }
 
 function InputOTPGroup({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="input-otp-group"
-      className={cn("flex w-full items-center justify-center gap-1.5 sm:gap-3", className)}
-      {...props}
-    />
-  )
+  return <div data-slot="input-otp-group" className={cn("flex items-center", className)} {...props} />
 }
 
+/** One digit. The first slot of a group gets the left border and corners; the last, the right corners. */
 function InputOTPSlot({
   index,
   className,
@@ -50,19 +46,28 @@ function InputOTPSlot({
       data-slot="input-otp-slot"
       data-active={isActive}
       className={cn(
-        "relative flex aspect-square w-full min-w-0 max-w-12 flex-1 items-center justify-center rounded-3xl border border-transparent bg-input/50 font-mono text-base tabular-nums sm:text-lg transition-[color,box-shadow,background-color] outline-none aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-3 data-[active=true]:ring-ring/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
+        "relative grid h-14 w-[46px] place-items-center border-y border-r border-input bg-card font-mono text-xl tabular-nums transition-[border-color,box-shadow] first:rounded-l-md first:border-l last:rounded-r-md",
+        "data-[active=true]:z-10 data-[active=true]:border-l data-[active=true]:border-foreground data-[active=true]:ring-3 data-[active=true]:ring-ring/30",
+        "aria-invalid:border-destructive aria-invalid:text-destructive",
         className
       )}
       {...props}
     >
       {char}
       {hasFakeCaret && (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div className="h-5 w-px animate-caret-blink bg-foreground duration-1000" />
+        <div className="pointer-events-none absolute inset-0 grid place-items-center">
+          <div className="h-6 w-px animate-caret bg-foreground" />
         </div>
       )}
     </div>
   )
 }
 
-export { InputOTP, InputOTPGroup, InputOTPSlot }
+/** The dash between the two groups of three. */
+function InputOTPSeparator({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div data-slot="input-otp-separator" role="separator" className={cn("h-0.5 w-2.5 rounded-full bg-input", className)} {...props} />
+  )
+}
+
+export { InputOTP, InputOTPGroup, InputOTPSlot, InputOTPSeparator }
