@@ -4,10 +4,10 @@ import { ThemeProvider } from "next-themes";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner";
-import { Header } from "@/components/header";
+import { Header, HeaderFallback } from "@/components/header";
 import { MotionProvider } from "@/components/motion-provider";
 import { Suspense } from "react";
-import { HeaderSkeleton } from "@/components/headerSkeleton";
+import { SiteFooter } from "@/components/site-footer";
 
 const geistSans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
@@ -68,10 +68,11 @@ export default function RootLayout({
         >
           <MotionProvider>
             <Toaster />
-            <Suspense fallback={<HeaderSkeleton />}>
+            <Suspense fallback={<HeaderFallback />}>
               <Header />
             </Suspense>
             {children}
+            <SiteFooter />
           </MotionProvider>
         </ThemeProvider>
       </body>

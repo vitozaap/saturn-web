@@ -1,15 +1,22 @@
 "use client"
-import { useTheme } from "next-themes";
-import { Button } from "./ui/button";
-import { Moon, Sun } from "lucide-react";
 
+import { useTheme } from "next-themes"
+import { Moon, Sun } from "lucide-react"
 
-export default function ThemeSwitch() {
+import { Button } from "./ui/button"
+
+export default function ThemeSwitch({ className }: { className?: string }) {
     const { resolvedTheme, setTheme } = useTheme()
-    const changeTheme = () => resolvedTheme == "dark" ? setTheme("light") : setTheme("dark")
+    const dark = resolvedTheme === "dark"
     return (
-        <Button variant={"ghost"} size={"icon-sm"} onClick={changeTheme}>
-            {resolvedTheme == "dark" ? <Sun /> : <Moon />}
+        <Button
+            variant="ghost"
+            size="icon-sm"
+            className={className}
+            aria-label={dark ? "Usar tema claro" : "Usar tema escuro"}
+            onClick={() => setTheme(dark ? "light" : "dark")}
+        >
+            {dark ? <Sun /> : <Moon />}
         </Button>
     )
 }
