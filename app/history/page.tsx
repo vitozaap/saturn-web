@@ -1,17 +1,16 @@
-import { Entrance } from "@/components/motion/entrance";
-import { HistoryCards } from "@/components/history/historyCards";
-import { HistoryList } from "@/components/history/historyList";
-import { HistoryTable } from "@/components/history/historyTable";
-import { buttonVariants } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { listCompressions } from "@/lib/api.server";
-import { getSession } from "@/lib/sessionServer";
-import { Clock, Plus } from "lucide-react";
-import Link from "next/link";
-import { redirect } from "next/navigation";
+import type { Metadata } from "next"
+import { redirect } from "next/navigation"
 
+import { AppMain } from "@/components/app-main"
+import { Stat, StatGrid } from "@/components/compress/stat"
+import { historyTotals } from "@/components/history/helpers"
+import { HistoryView } from "@/components/history/historyView"
+import { Entrance } from "@/components/motion/entrance"
+import { listCompressions } from "@/lib/api.server"
+import { formatDelta } from "@/lib/format"
+import { getSession } from "@/lib/sessionServer"
 
-
+export const metadata: Metadata = { title: "Histórico" }
 
 export default async function History() {
     const session = await getSession()
@@ -19,29 +18,40 @@ export default async function History() {
         redirect("/login")
     }
     const compressions = await listCompressions()
+    const totals = historyTotals(compressions)
+
     return (
-        <main className="flex flex-col flex-1 items-center w-full md:min-h-0 md:overflow-hidden">
-            <Entrance className="flex flex-col w-full sm:w-9/12 md:w-8/12 gap-4 px-5 pb-6 sm:px-6 md:flex-1 md:min-h-0 md:gap-3 md:pb-4">
-                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                    <div className="flex flex-col gap-2">
-                        <h1 className="font-heading text-2xl sm:text-3xl font-bold">Suas compressões</h1>
-                        <Label className="font-normal text-pretty">Tudo o que você espremeu fica aqui pra baixar de novo.</Label>
-                        <Label className="font-medium text-muted-foreground text-xs"><Clock size={14} /> Cada arquivo fica disponível por 24h.</Label>
-                    </div>
-                    <HistoryCards compressions={compressions} />
+        <AppMain>
+            <Entrance className="flex flex-col gap-8 px-4 pt-8 pb-10 md:px-gutter md:pt-14 md:pb-section">
+                <div>
+                    <p className="label-mono">Sua conta</p>
+                    <h1 className="mt-3 text-3xl font-semibold tracking-display">Histórico</h1>
+                    <p className="mt-2 text-sm text-pretty text-muted-foreground">
+                        Todos os vídeos que você comprimiu, do mais recente ao mais antigo. Cada arquivo fica disponível por
+                        24h.
+                    </p>
                 </div>
-                <div className="md:hidden">
-                    <HistoryList compressions={compressions} />
-                </div>
-                <div className="hidden md:flex md:flex-1 md:min-h-0 w-full items-start">
-                    <HistoryTable compressions={compressions} />
-                </div>
+
                 {compressions.length > 0 && (
-                    <Link href="/" className={buttonVariants({ size: "lg", className: "w-full md:hidden" })}>
-                        <Plus /> Novo vídeo
-                    </Link>
+                    <StatGrid className="grid-cols-2 rounded-lg md:grid-cols-4 max-md:[&>*:nth-child(3)]:border-l-0 max-md:[&>*:nth-child(n+3)]:border-t">
+                        <Stat
+                            label="Vídeos"
+                            value={String(totals.count)}
+                            caption={`${totals.ready} prontos · ${totals.running} em andamento`}
+                        />
+                        <Stat label="Antes" value={totals.before} caption="soma dos originais" />
+                        <Stat label="Depois" value={totals.after} caption="soma dos comprimidos" />
+                        <Stat
+                            label="Economizado"
+                            value={totals.saved}
+                            tone="signal"
+                            caption={totals.mean ? `média de ${formatDelta(totals.mean)} por vídeo` : undefined}
+                        />
+                    </StatGrid>
                 )}
+
+                <HistoryView compressions={compressions} />
             </Entrance>
-        </main>
+        </AppMain>
     )
 }

@@ -37,7 +37,7 @@ export function useCompressionActions(comp: Compression) {
         startTransition(async () => {
             const { error } = await deleteCompressionAction(comp.id)
             if (error) toast.error(error)
-            else toast.success(`${truncateFilename(comp.filename)} foi deletado com sucesso!`)
+            else toast.success(`${truncateFilename(comp.filename)} foi excluído.`)
         })
     }
 

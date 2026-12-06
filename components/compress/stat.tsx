@@ -25,7 +25,7 @@ export function Stat({
             >
                 {value}
             </p>
-            {caption && <p className="mt-1 truncate text-xs text-muted-foreground">{caption}</p>}
+            {caption && <p className="mt-1 text-xs text-pretty text-muted-foreground">{caption}</p>}
         </div>
     )
 }

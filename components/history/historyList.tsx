@@ -1,84 +1,49 @@
 "use client"
 
-import { Clock, DownloadIcon, PlayIcon } from "lucide-react"
-
-import { formatBytes, formatDelta, sizeDelta, videoFormatLabel } from "@/lib/format"
-import { Compression } from "@/lib/types"
-import { Badge } from "../ui/badge"
-import { Button } from "../ui/button"
-import { HistoryEmpty } from "./emptyState"
-import { formatDate, STATUS } from "./helpers"
+import { formatBytes } from "@/lib/format"
+import type { Compression } from "@/lib/types"
+import { cn } from "@/lib/utils"
+import { formatWhen } from "./helpers"
+import { FileTile, SavingBar, StatusBadge } from "./historyTable"
 import { RowActions } from "./rowActions"
 import { useCompressionActions } from "./useCompressionActions"
 
-function HistoryCard({ comp }: { comp: Compression }) {
+/** Mobile row of the history: name, mono meta, actions, then status + saving bar. */
+function FileCard({ comp }: { comp: Compression }) {
     const actions = useCompressionActions(comp)
-    const status = STATUS[comp.status]
-    const delta = sizeDelta(comp.ratio)
-    const downloadable = comp.status === "COMPLETED"
-
+    const sizes = [comp.sourceSize, comp.outputSize]
+        .filter((size): size is string => size !== null)
+        .map((size) => formatBytes(Number(size)))
+        .join(" → ")
     return (
-        <li className="rounded-2xl border bg-card p-3.5">
-            <div className="flex items-center gap-3">
-                <div className="flex h-8.5 w-13 flex-none items-center justify-center rounded-lg bg-[repeating-linear-gradient(135deg,var(--muted)_0,var(--muted)_0.5rem,var(--card)_0.5rem,var(--card)_1rem)]">
-                    <PlayIcon className="size-3 fill-primary text-primary" />
-                </div>
-                <div className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-sm font-semibold" title={comp.filename}>
+        <li className={cn("p-4", comp.status === "EXPIRED" && "text-muted-foreground")}>
+            <div className="flex items-start gap-3">
+                <FileTile />
+                <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium" title={comp.filename}>
                         {comp.filename}
-                    </span>
-                    <span className="truncate font-mono text-2xs text-muted-foreground">
-                        {formatDate(comp.completedAt ?? comp.createdAt)} · {videoFormatLabel(comp.contentType)}
-                    </span>
+                    </p>
+                    <p className="truncate font-mono text-2xs text-muted-foreground" suppressHydrationWarning>
+                        {[sizes, formatWhen(comp.completedAt ?? comp.createdAt)].filter(Boolean).join(" · ")}
+                    </p>
                 </div>
-                {delta != null && (
-                    <Badge
-                        variant={delta.inflated ? "outline" : "secondary"}
-                        className="flex-none font-mono"
-                    >
-                        {formatDelta(delta)}
-                    </Badge>
-                )}
+                <div className="-mt-2.5 -mr-2.5">
+                    <RowActions comp={comp} actions={actions} />
+                </div>
             </div>
-
-            <div className="mt-3 flex items-center justify-between gap-2 border-t pt-3">
-                <div className="min-w-0 truncate font-mono text-xs">
-                    {comp.sourceSize ? formatBytes(Number(comp.sourceSize)) : "—"}
-                    <span className="text-muted-foreground"> → </span>
-                    <span className="font-bold text-primary">
-                        {comp.outputSize ? formatBytes(Number(comp.outputSize)) : "—"}
-                    </span>
-                </div>
-                <div className="flex flex-none items-center gap-1">
-                    {downloadable ? (
-                        <Button size="sm" variant="outline" onClick={() => actions.download()}>
-                            <DownloadIcon />
-                            Baixar
-                        </Button>
-                    ) : (
-                        <Badge
-                            variant={status.variant}
-                            className={comp.status === "EXPIRED" ? "border-dashed" : undefined}
-                        >
-                            {comp.status === "EXPIRED" && <Clock />}
-                            {status.label}
-                        </Badge>
-                    )}
-                    <RowActions comp={comp} actions={actions} showDownload={!downloadable} />
-                </div>
+            <div className="mt-3 flex items-center gap-3">
+                <StatusBadge status={comp.status} />
+                <SavingBar comp={comp} className="flex-1" />
             </div>
         </li>
     )
 }
 
-
 export function HistoryList({ compressions }: { compressions: Compression[] }) {
-    if (compressions.length === 0) return <HistoryEmpty />
-
     return (
-        <ul className="flex w-full flex-col gap-2.5">
+        <ul className="divide-y">
             {compressions.map((comp) => (
-                <HistoryCard key={comp.id} comp={comp} />
+                <FileCard key={comp.id} comp={comp} />
             ))}
         </ul>
     )

@@ -1,24 +1,44 @@
-import { FolderOpen, Plus } from "lucide-react"
 import Link from "next/link"
+import { Film, Search } from "lucide-react"
 
-import { buttonVariants } from "../ui/button"
+import { Button, buttonVariants } from "../ui/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../ui/empty"
 
 export function HistoryEmpty() {
     return (
         <Empty>
-            <EmptyHeader className="max-w-full sm:max-w-1/2">
-                <EmptyMedia variant={"icon"}>
-                    <FolderOpen />
+            <EmptyHeader>
+                <EmptyMedia variant="icon">
+                    <Film />
                 </EmptyMedia>
-                <EmptyTitle>Sem arquivos por aqui</EmptyTitle>
+                <EmptyTitle>Nenhum vídeo por aqui</EmptyTitle>
                 <EmptyDescription>
-                    Você ainda não realizou nenhuma compressão. Suas compressões (mesmo as expiradas ou falhadas) irão aparecer aqui.
+                    Os vídeos que você comprimir aparecem aqui, inclusive os que falharam ou expiraram.
                 </EmptyDescription>
             </EmptyHeader>
-            <EmptyContent className="flex-col gap-2 self-stretch sm:flex-row sm:justify-center sm:self-auto">
-                <Link href={"/"} className={buttonVariants({ variant: "default" })}><Plus /> Nova compressão</Link>
-                <Link href={"/help"} className={buttonVariants({ variant: "secondary" })}>Como funciona</Link>
+            <EmptyContent>
+                <Link href="/" className={buttonVariants()}>
+                    Comprimir um vídeo
+                </Link>
+            </EmptyContent>
+        </Empty>
+    )
+}
+
+export function HistoryNoMatch({ onClear }: { onClear: () => void }) {
+    return (
+        <Empty>
+            <EmptyHeader>
+                <EmptyMedia variant="icon">
+                    <Search />
+                </EmptyMedia>
+                <EmptyTitle>Nada encontrado</EmptyTitle>
+                <EmptyDescription>Nenhum vídeo com esse nome ou status.</EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+                <Button variant="outline" onClick={onClear}>
+                    Limpar filtros
+                </Button>
             </EmptyContent>
         </Empty>
     )
