@@ -4,7 +4,7 @@ import { ArrowDownToLine, ArrowUpFromLine } from "lucide-react"
 import { MarketingPage } from "@/components/marketing/marketingPage"
 import { StepCard } from "@/components/marketing/stepCard"
 import { Float } from "@/components/motion/ambient"
-import { Logo } from "@/components/logo"
+import { LogoMark } from "@/components/logo"
 
 export const metadata: Metadata = {
     title: "Como funciona — Squish",
@@ -52,7 +52,7 @@ export default function Help() {
                 step="02"
                 title="A gente espreme"
                 featured
-                icon={<Logo className="size-5" height={20} width={20} />}
+                icon={<LogoMark className="size-5" />}
             >
                 Compressão na nuvem que tira o peso desnecessário e mantém a nitidez que importa.
             </StepCard>

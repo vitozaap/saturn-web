@@ -86,7 +86,7 @@ export default function Dropzone({ className }: { className?: string }) {
                 onDrop={onDrop}>
                 <input {...getInputProps()} />
                 <div className="flex flex-col gap-2 items-center text-center">
-                    <Logo className="size-11 sm:size-16" height={64} width={64} />
+                    <Logo size="mark" />
                     <div className="flex flex-col gap-1 items-center">
                         <h1 className="text-lg sm:text-xl font-bold">
                             <span className="sm:hidden">Toque para escolher um vídeo</span>
