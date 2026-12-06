@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import {
   Bricolage_Grotesque,
   JetBrains_Mono,
@@ -29,9 +29,40 @@ const jetbrains = JetBrains_Mono({
   variable: "--font-jetbrains",
 });
 
+const description =
+  "Converta, comprima, recorte e redimensione seus vídeos em um só lugar. Dê outra forma aos seus vídeos.";
+
+const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : "http://localhost:3000";
+
 export const metadata: Metadata = {
-  title: "Squish - Compressor",
-  description: "Your web media compressor",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "Proteu — Dê outra forma aos seus vídeos",
+    template: "%s · Proteu",
+  },
+  description,
+  applicationName: "Proteu",
+  openGraph: {
+    type: "website",
+    siteName: "Proteu",
+    locale: "pt_BR",
+    title: "Proteu — Dê outra forma aos seus vídeos",
+    description,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Proteu — Dê outra forma aos seus vídeos",
+    description,
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f5f5f3" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e0e0d" },
+  ],
 };
 
 export default function RootLayout({
