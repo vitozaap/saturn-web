@@ -8,22 +8,26 @@ import { historyTotals } from "@/components/history/helpers"
 import { HistoryHeader } from "@/components/history/historyHeader"
 import { HISTORY_STATS_CLASS, HistorySkeleton } from "@/components/history/historySkeleton"
 import { HistoryView } from "@/components/history/historyView"
-import { Entrance } from "@/components/motion/entrance"
 import { listCompressions } from "@/lib/api.server"
 import { formatDelta } from "@/lib/format"
 import { getSession } from "@/lib/sessionServer"
+import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = { title: "Histórico" }
 
-/** The slow part: streams in behind the skeleton once the API answers. */
+/**
+ * The slow part: streams in behind the skeleton once the API answers. The entrance
+ * runs when this real content arrives (stats 0ms, toolbar 120ms, table 240ms, rows
+ * from 450ms); the header above is shared with the skeleton and stays put.
+ */
 async function HistoryContent() {
     const compressions = await listCompressions()
     const totals = historyTotals(compressions)
 
     return (
-        <Entrance className="flex flex-col gap-8">
+        <div className="flex flex-col gap-8">
             {compressions.length > 0 && (
-                <StatGrid className={HISTORY_STATS_CLASS}>
+                <StatGrid className={cn("animate-enter", HISTORY_STATS_CLASS)}>
                     <Stat
                         label="Vídeos"
                         value={String(totals.count)}
@@ -41,7 +45,7 @@ async function HistoryContent() {
             )}
 
             <HistoryView compressions={compressions} />
-        </Entrance>
+        </div>
     )
 }
 

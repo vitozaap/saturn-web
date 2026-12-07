@@ -209,7 +209,11 @@ function FieldError({
     <div
       role="alert"
       data-slot="field-error"
-      className={cn("text-xs font-normal text-destructive", className)}
+      // Appears with a 150ms fade and a 2px rise when the error mounts. Never a shake.
+      className={cn(
+        "animate-[rise_150ms_var(--ease-out)_backwards] text-xs font-normal text-destructive [--enter-distance:2px]",
+        className
+      )}
       {...props}
     >
       {content}

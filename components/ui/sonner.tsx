@@ -11,7 +11,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
       theme={resolvedTheme as ToasterProps["theme"]}
-      position="top-center"
+      // Rises from the bottom in 400ms and leaves in 200ms (Sonner's own motion, design system §8).
+      position="bottom-center"
       className="toaster group"
       gap={6}
       icons={{

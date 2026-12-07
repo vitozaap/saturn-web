@@ -7,7 +7,7 @@ import type { Compression } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { Badge, BadgeDot } from "../ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table"
-import { formatWhen, STATUS } from "./helpers"
+import { formatWhen, rowEnterStyle, STATUS } from "./helpers"
 import { RowActions } from "./rowActions"
 import { useCompressionActions } from "./useCompressionActions"
 
@@ -47,11 +47,11 @@ export function FileTile() {
     )
 }
 
-function HistoryRow({ comp }: { comp: Compression }) {
+function HistoryRow({ comp, style }: { comp: Compression; style: React.CSSProperties }) {
     const actions = useCompressionActions(comp)
     const expired = comp.status === "EXPIRED"
     return (
-        <TableRow className={cn(expired && "text-muted-foreground")}>
+        <TableRow className={cn("animate-fade", expired && "text-muted-foreground")} style={style}>
             <TableCell className="max-w-0 w-full">
                 <div className="flex items-center gap-3">
                     <FileTile />
@@ -85,7 +85,7 @@ function HistoryRow({ comp }: { comp: Compression }) {
     )
 }
 
-export function HistoryTable({ compressions }: { compressions: Compression[] }) {
+export function HistoryTable({ compressions, firstLoad }: { compressions: Compression[]; firstLoad: boolean }) {
     return (
         <Table>
             <TableHeader>
@@ -102,8 +102,8 @@ export function HistoryTable({ compressions }: { compressions: Compression[] }) 
                 </TableRow>
             </TableHeader>
             <TableBody>
-                {compressions.map((comp) => (
-                    <HistoryRow key={comp.id} comp={comp} />
+                {compressions.map((comp, index) => (
+                    <HistoryRow key={comp.id} comp={comp} style={rowEnterStyle(index, firstLoad)} />
                 ))}
             </TableBody>
         </Table>

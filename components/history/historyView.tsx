@@ -4,7 +4,6 @@ import { useState } from "react"
 import { ChevronLeft, ChevronRight, Search } from "lucide-react"
 
 import type { Compression } from "@/lib/types"
-import { cn } from "@/lib/utils"
 import { Button } from "../ui/button"
 import { Card } from "../ui/card"
 import { Input } from "../ui/input"
@@ -25,14 +24,19 @@ function pageItems(page: number, pages: number): (number | "gap")[] {
     return sorted.flatMap((value, index) => (index > 0 && value - sorted[index - 1] > 1 ? ["gap" as const, value] : [value]))
 }
 
-/** Filters, search and paging run on the list the server already loaded: no extra API calls. */
+/**
+ * Filters, search and paging run on the list the server already loaded: no extra API calls.
+ * Entrance (design system §8, "lista"): toolbar at 120ms, table at 240ms, after the stats.
+ * Any filter, search or page change marks `interacted`: from then on only new rows fade in.
+ */
 export function HistoryView({ compressions }: { compressions: Compression[] }) {
     const [filter, setFilter] = useState<HistoryFilter>("all")
     const [query, setQuery] = useState("")
     const [page, setPage] = useState(1)
     const [visible, setVisible] = useState(MOBILE_STEP)
+    const [interacted, setInteracted] = useState(false)
 
-    if (compressions.length === 0) return <HistoryEmpty />
+    if (compressions.length === 0) return <HistoryEmpty className="animate-enter" />
 
     const match = FILTERS.find((item) => item.value === filter)!.match
     const needle = query.trim().toLocaleLowerCase("pt-BR")
@@ -47,11 +51,16 @@ export function HistoryView({ compressions }: { compressions: Compression[] }) {
     const reset = () => {
         setPage(1)
         setVisible(MOBILE_STEP)
+        setInteracted(true)
+    }
+    const goTo = (next: number) => {
+        setPage(next)
+        setInteracted(true)
     }
 
     return (
         <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <div className="flex animate-enter flex-col gap-3 [--enter-delay:120ms] md:flex-row md:items-center md:justify-between">
                 <Tabs
                     value={filter}
                     onValueChange={(value) => {
@@ -86,6 +95,7 @@ export function HistoryView({ compressions }: { compressions: Compression[] }) {
 
             {filtered.length === 0 ? (
                 <HistoryNoMatch
+                    className="animate-fade [--fade-duration:200ms]"
                     onClear={() => {
                         setFilter("all")
                         setQuery("")
@@ -94,15 +104,15 @@ export function HistoryView({ compressions }: { compressions: Compression[] }) {
                 />
             ) : (
                 <>
-                    <Card size="flush" className="hidden md:block">
-                        <HistoryTable compressions={pageRows} />
+                    <Card size="flush" className="hidden animate-enter [--enter-delay:240ms] md:block">
+                        <HistoryTable compressions={pageRows} firstLoad={!interacted} />
                         <div className="flex items-center gap-4 border-t px-4 py-3">
                             <p className="label-mono">
                                 Mostrando {pageRows.length} de {filtered.length}
                             </p>
                             {pages > 1 && (
                                 <nav aria-label="Paginação" className="ml-auto flex items-center gap-1">
-                                    <Button variant="ghost" size="sm" disabled={current === 1} onClick={() => setPage(current - 1)}>
+                                    <Button variant="ghost" size="sm" disabled={current === 1} onClick={() => goTo(current - 1)}>
                                         <ChevronLeft />
                                         Anterior
                                     </Button>
@@ -118,13 +128,13 @@ export function HistoryView({ compressions }: { compressions: Compression[] }) {
                                                 size="icon-sm"
                                                 className="font-mono"
                                                 aria-current={item === current ? "page" : undefined}
-                                                onClick={() => setPage(item)}
+                                                onClick={() => goTo(item)}
                                             >
                                                 {item}
                                             </Button>
                                         )
                                     )}
-                                    <Button variant="ghost" size="sm" disabled={current === pages} onClick={() => setPage(current + 1)}>
+                                    <Button variant="ghost" size="sm" disabled={current === pages} onClick={() => goTo(current + 1)}>
                                         Próxima
                                         <ChevronRight />
                                     </Button>
@@ -133,15 +143,18 @@ export function HistoryView({ compressions }: { compressions: Compression[] }) {
                         </div>
                     </Card>
 
-                    <Card size="flush" className="md:hidden">
-                        <HistoryList compressions={mobileRows} />
+                    <Card size="flush" className="animate-enter [--enter-delay:240ms] md:hidden">
+                        <HistoryList compressions={mobileRows} firstLoad={!interacted} />
                     </Card>
-                    <div className={cn("flex items-center justify-between gap-3 md:hidden")}>
+                    <div className="flex animate-enter items-center justify-between gap-3 [--enter-delay:240ms] md:hidden">
                         <p className="label-mono">
                             Mostrando {mobileRows.length} de {filtered.length}
                         </p>
                         {visible < filtered.length && (
-                            <Button variant="outline" size="lg" onClick={() => setVisible(visible + MOBILE_STEP)}>
+                            <Button variant="outline" size="lg" onClick={() => {
+                                    setVisible(visible + MOBILE_STEP)
+                                    setInteracted(true)
+                                }}>
                                 Carregar mais
                             </Button>
                         )}

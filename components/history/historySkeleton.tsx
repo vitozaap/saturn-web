@@ -110,10 +110,18 @@ function ListSkeleton() {
     )
 }
 
-/** Placeholder for the stats, toolbar and rows while the history list streams in. */
+/**
+ * Placeholder for the stats, toolbar and rows while the history list streams in.
+ * It only shows up if the answer takes longer than 200ms, so a fast response
+ * never flashes it.
+ */
 export function HistorySkeleton() {
     return (
-        <div role="status" aria-busy="true" className="flex flex-col gap-8">
+        <div
+            role="status"
+            aria-busy="true"
+            className="flex animate-fade flex-col gap-8 [--enter-delay:200ms] [--fade-duration:200ms]"
+        >
             <span className="sr-only">Carregando histórico…</span>
             <div aria-hidden="true" className="contents">
                 <StatGrid className={HISTORY_STATS_CLASS}>

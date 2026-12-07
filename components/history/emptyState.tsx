@@ -4,9 +4,9 @@ import { Film, Search } from "lucide-react"
 import { Button, buttonVariants } from "../ui/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../ui/empty"
 
-export function HistoryEmpty() {
+export function HistoryEmpty({ className }: { className?: string }) {
     return (
-        <Empty>
+        <Empty className={className}>
             <EmptyHeader>
                 <EmptyMedia variant="icon">
                     <Film />
@@ -25,9 +25,9 @@ export function HistoryEmpty() {
     )
 }
 
-export function HistoryNoMatch({ onClear }: { onClear: () => void }) {
+export function HistoryNoMatch({ onClear, className }: { onClear: () => void; className?: string }) {
     return (
-        <Empty>
+        <Empty className={className}>
             <EmptyHeader>
                 <EmptyMedia variant="icon">
                     <Search />

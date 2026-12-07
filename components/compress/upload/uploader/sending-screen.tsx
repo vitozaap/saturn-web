@@ -5,10 +5,9 @@ import { AppWindow } from "lucide-react"
 import { CompressionSteps, Step } from "@/components/compress/compression-steps"
 import { FileSummary } from "@/components/compress/file-summary"
 import { Readout } from "@/components/compress/readout"
-import { ToolHero, ToolLayout } from "@/components/compress/tool-layout"
+import { ToolHero } from "@/components/compress/tool-layout"
 import { Alert, AlertContent, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge, BadgeDot } from "@/components/ui/badge"
-import { Card } from "@/components/ui/card"
 import { formatBytes, formatEta } from "@/lib/format"
 import { useRate } from "@/lib/hooks/use-rate"
 import { CancelDialog } from "./cancel-dialog"
@@ -47,64 +46,67 @@ function UploadStep({ size, sizeLabel }: { size: number; sizeLabel: string }) {
     )
 }
 
-export function SendingScreen() {
+/** Enviando, text column. */
+export function SendingHero({ enter }: { enter: boolean }) {
+    return (
+        <ToolHero
+            enter={enter}
+            eyebrow="Passo 2 de 3 · Envio"
+            title={
+                <>
+                    Enviando
+                    <br /> seu vídeo.
+                </>
+            }
+            lead="Assim que ele chegar no servidor, a gente começa a comprimir."
+        >
+            <Alert className="mt-6 md:mt-10">
+                <AppWindow />
+                <AlertContent>
+                    <AlertTitle>Deixe esta aba aberta</AlertTitle>
+                    <AlertDescription>
+                        Se fechar ou recarregar a aba, o envio é interrompido. Depois que o vídeo subir, pode sair.
+                    </AlertDescription>
+                </AlertContent>
+            </Alert>
+        </ToolHero>
+    )
+}
+
+/** Enviando, card content: file, live upload readout, steps, cancel. */
+export function SendingCard() {
     const { name, size, sizeLabel, meta, preset, compressionId } = useFileInfo()
     const phase = UploaderContext.useSelector((snapshot): Phase =>
         snapshot.matches("uploading") ? "uploading" : snapshot.matches("confirming") ? "confirming" : "creating"
     )
 
     return (
-        <ToolLayout
-            hero={
-                <ToolHero
-                    eyebrow="Passo 2 de 3 · Envio"
-                    title={
-                        <>
-                            Enviando
-                            <br /> seu vídeo.
-                        </>
-                    }
-                    lead="Assim que ele chegar no servidor, a gente começa a comprimir."
-                >
-                    <Alert className="mt-6 md:mt-10">
-                        <AppWindow />
-                        <AlertContent>
-                            <AlertTitle>Deixe esta aba aberta</AlertTitle>
-                            <AlertDescription>
-                                Se fechar ou recarregar a aba, o envio é interrompido. Depois que o vídeo subir, pode sair.
-                            </AlertDescription>
-                        </AlertContent>
-                    </Alert>
-                </ToolHero>
-            }
-        >
-            <Card>
-                <FileSummary
-                    name={name}
-                    meta={meta}
-                    badge={
-                        <Badge variant="outline">
-                            <BadgeDot />
-                            Enviando
-                        </Badge>
-                    }
-                />
-                <div className="mt-6">
-                    <UploadReadout size={size} />
-                </div>
-                <CompressionSteps className="mt-6">
-                    {phase === "confirming" ? (
-                        <Step state="active" title="Confirmando o envio" meta={`${sizeLabel} recebidos`} value="100%" />
-                    ) : (
-                        <UploadStep size={size} sizeLabel={sizeLabel} />
-                    )}
-                    <Step state="pending" title="Comprimir" meta={`FFmpeg · preset ${preset}`} />
-                    <Step state="pending" title="Pronto para baixar" meta="Link de download gerado ao final" />
-                </CompressionSteps>
-                <CardFooterRow id={compressionId}>
-                    <CancelDialog fileName={name} sizeLabel={sizeLabel} />
-                </CardFooterRow>
-            </Card>
-        </ToolLayout>
+        <>
+            <FileSummary
+                name={name}
+                meta={meta}
+                badge={
+                    <Badge variant="outline">
+                        <BadgeDot />
+                        Enviando
+                    </Badge>
+                }
+            />
+            <div className="mt-6">
+                <UploadReadout size={size} />
+            </div>
+            <CompressionSteps className="mt-6">
+                {phase === "confirming" ? (
+                    <Step state="active" title="Confirmando o envio" meta={`${sizeLabel} recebidos`} value="100%" />
+                ) : (
+                    <UploadStep size={size} sizeLabel={sizeLabel} />
+                )}
+                <Step state="pending" title="Comprimir" meta={`FFmpeg · preset ${preset}`} />
+                <Step state="pending" title="Pronto para baixar" meta="Link de download gerado ao final" />
+            </CompressionSteps>
+            <CardFooterRow id={compressionId}>
+                <CancelDialog fileName={name} sizeLabel={sizeLabel} />
+            </CardFooterRow>
+        </>
     )
 }
