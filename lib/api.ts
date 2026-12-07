@@ -91,7 +91,11 @@ export async function confirmUpload(input: ConfirmUploadInput): Promise<void> {
     if (!res.ok) throw await failure(res, "Falha ao enfileirar a compressão.")
 }
 
-// SSE GET /compressor/:id/stream — emits the compression on each status
+// SSE GET /compressor/:id/stream — unnamed events whose data is a JSON
+// CompressionStreamEvent: { status, progress, compression }. The first one is
+// the current state (QUEUED included); `progress` is the real % while
+// PROCESSING; `compression` only comes on the final COMPLETED/FAILED event,
+// after which the server closes the stream.
 export function streamCompression(input: StreamCompressionInput): EventSource {
     return new EventSource(`/api/compressor/${input.compressionId}/stream`, {
         withCredentials: true,

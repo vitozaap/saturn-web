@@ -1,6 +1,6 @@
 import { assign, emit } from "xstate";
 import { machine } from "./setup";
-import { clearRun, resetAll, resetProgress, storeCompression, storeStatusError, storeStreamError } from "./actions";
+import { clearRun, resetAll, resetProgress, storeResult, storeStatusError, storeStreamError, storeStreamProgress } from "./actions";
 
 
 
@@ -36,7 +36,8 @@ export const creating = machine.createStateConfig({
         onError: {
             target: "error",
             actions: assign({
-                error: ({ event }) => (event.error as Error).message
+                error: ({ event }) => (event.error as Error).message,
+                failedStep: "upload"
             })
         }
     }
@@ -56,7 +57,8 @@ export const uploading = machine.createStateConfig({
         UPLOAD_ERROR: {
             target: "error",
             actions: assign({
-                error: ({ event }) => event.message
+                error: ({ event }) => event.message,
+                failedStep: "upload"
             })
         },
         UPLOAD_PROGRESS: {
@@ -81,7 +83,8 @@ export const confirming = machine.createStateConfig({
         onError: {
             target: "error",
             actions: assign({
-                error: ({ event }) => (event.error as Error).message
+                error: ({ event }) => (event.error as Error).message,
+                failedStep: "upload"
             })
         }
     }
@@ -105,7 +108,14 @@ export const compressing = machine.createStateConfig({
             // Internal on purpose: EventSource fires onerror on every failed
             // retry. With a target, each one would re-enter and restart the timer.
             on: {
-                STREAM_ERROR: {}
+                STREAM_ERROR: {},
+                // "Tentar agora": re-entering the parent restarts the invoked
+                // actor, so the stale EventSource closes and a fresh one opens.
+                // The give-up timer restarts with it.
+                RECONNECT: {
+                    target: "#uploader.compressing",
+                    reenter: true
+                }
             },
             after: {
                 15000: {
@@ -116,21 +126,20 @@ export const compressing = machine.createStateConfig({
     },
     on: {
         "STATUS": [{
-            guard: ({ event }) => event.compression.status === "COMPLETED",
+            guard: ({ event }) => event.status === "COMPLETED",
             target: "completed",
-            actions: storeCompression
+            actions: storeResult
         },
         {
-            guard: ({ event }) =>
-                event.compression.status === "FAILED" ||
-                event.compression.status === "EXPIRED",
+            guard: ({ event }) => event.status === "FAILED" || event.status === "EXPIRED",
             target: "error",
             actions: storeStatusError
         },
-        // This means we are still in the "PROCESSING" state, so we still here.
+        // QUEUED or PROCESSING (with or without a %): stay, and any event also
+        // proves the connection is back, so leave `reconnecting`.
         {
             target: ".streaming",
-            actions: storeCompression
+            actions: storeStreamProgress
         }
         ],
     }

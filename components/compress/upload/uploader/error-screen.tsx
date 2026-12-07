@@ -15,7 +15,7 @@ import { UploaderContext } from "./uploader-context"
 
 /** Where the run stopped: the upload (create, PUT, confirm) or the compression itself. */
 function useFailedStep(): "upload" | "compression" {
-    return UploaderContext.useSelector((snapshot) => (snapshot.context.uploadedPercent >= 100 ? "compression" : "upload"))
+    return UploaderContext.useSelector((snapshot) => snapshot.context.failedStep ?? "upload")
 }
 
 const COPY = {
@@ -36,6 +36,7 @@ export function ErrorScreen() {
     const { name, sizeLabel, meta, preset, compressionId } = useFileInfo()
     const error = UploaderContext.useSelector((snapshot) => snapshot.context.error)
     const step = useFailedStep()
+    const lastPercent = UploaderContext.useSelector((snapshot) => snapshot.context.compressedPercent)
     const copy = COPY[step]
 
     async function copyId() {
@@ -70,7 +71,12 @@ export function ErrorScreen() {
                     ) : (
                         <>
                             <Step state="done" title="Vídeo enviado" meta={`${sizeLabel} recebidos`} value="100%" />
-                            <Step state="failed" title="Compressão interrompida" meta={`FFmpeg · preset ${preset}`} />
+                            <Step
+                                state="failed"
+                                title="Compressão interrompida"
+                                meta={`FFmpeg · preset ${preset}`}
+                                value={lastPercent === null ? undefined : `${lastPercent}%`}
+                            />
                         </>
                     )}
                     <Step state="pending" title="Pronto para baixar" meta="Nenhum arquivo gerado" />

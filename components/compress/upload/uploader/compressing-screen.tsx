@@ -1,13 +1,14 @@
 "use client"
 
-import { Cloud, WifiOff } from "lucide-react"
+import { Cloud, RefreshCw, WifiOff } from "lucide-react"
 
 import { CompressionSteps, Step } from "@/components/compress/compression-steps"
 import { FileSummary } from "@/components/compress/file-summary"
 import { Readout } from "@/components/compress/readout"
 import { ToolHero, ToolLayout } from "@/components/compress/tool-layout"
-import { Alert, AlertContent, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Alert, AlertActions, AlertContent, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge, BadgeDot } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { formatEta } from "@/lib/format"
 import { useRate, useSecondsSinceMount } from "@/lib/hooks/use-rate"
@@ -19,8 +20,9 @@ import { UploaderContext } from "./uploader-context"
  * with a real % (null until the worker reports the first one).
  */
 function useCompressionProgress() {
-    const queued = UploaderContext.useSelector((snapshot) => snapshot.context.compression?.status === "QUEUED")
-    return { queued, percent: null as number | null }
+    const queued = UploaderContext.useSelector((snapshot) => snapshot.context.streamStatus === "QUEUED")
+    const percent = UploaderContext.useSelector((snapshot) => snapshot.context.compressedPercent)
+    return { queued, percent }
 }
 
 function LiveReadout() {
@@ -30,7 +32,7 @@ function LiveReadout() {
         <Readout
             label="Compressão do vídeo"
             value={percent}
-            placeholder={queued ? "Na fila" : "Comprimindo"}
+            placeholder={queued ? "Na fila" : "Iniciando"}
             legend={percent === null ? null : rate ? `${formatEta(rate.secondsLeft)} restantes` : "FFmpeg · processando"}
             tone="signal"
         />
@@ -68,6 +70,7 @@ export function CompressingScreen() {
     const { name, sizeLabel, meta, preset, compressionId } = useFileInfo()
     const { queued } = useCompressionProgress()
     const reconnecting = UploaderContext.useSelector((snapshot) => snapshot.matches({ compressing: "reconnecting" }))
+    const actorRef = UploaderContext.useActorRef()
 
     return (
         <ToolLayout
@@ -114,6 +117,12 @@ export function CompressingScreen() {
                             <AlertDescription>
                                 Assim que a internet voltar, esta tela atualiza sozinha. Não precisa enviar de novo.
                             </AlertDescription>
+                            <AlertActions>
+                                <Button variant="outline" size="sm" onClick={() => actorRef.send({ type: "RECONNECT" })}>
+                                    <RefreshCw />
+                                    Tentar agora
+                                </Button>
+                            </AlertActions>
                         </AlertContent>
                     </Alert>
                 )}

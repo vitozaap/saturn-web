@@ -1,5 +1,5 @@
 import { confirmUpload, requestCompression, requestDownload, streamCompression, uploadToS3 } from "@/lib/api";
-import { RequestCompressionInput, ConfirmUploadInput, UploadS3Input, StreamCompressionInput, Compression, RequestDownloadInput } from "@/lib/types";
+import { RequestCompressionInput, ConfirmUploadInput, UploadS3Input, StreamCompressionInput, CompressionStreamEvent, RequestDownloadInput } from "@/lib/types";
 import { fromCallback, fromPromise } from "xstate";
 import { Events } from "./types";
 
@@ -30,11 +30,11 @@ export const uploadFileLogic = fromCallback(
 export const streamCompressionLogic = fromCallback(({ sendBack, input }: { sendBack: (event: Events) => void, input: StreamCompressionInput }) => {
     const stream = streamCompression(input)
     let done = false
-    stream.onmessage = (ev) => {
-        const comp: Compression = JSON.parse(ev.data)
-        if (comp.status === "COMPLETED" || comp.status === "FAILED") done = true
-        sendBack({ type: "STATUS", compression: comp })
-
+    // `data` is always a string on the wire; it is the { status, progress, compression } envelope.
+    stream.onmessage = (ev: MessageEvent<string>) => {
+        const event: CompressionStreamEvent = JSON.parse(ev.data)
+        if (event.status === "COMPLETED" || event.status === "FAILED") done = true
+        sendBack({ type: "STATUS", status: event.status, progress: event.progress, compression: event.compression })
     }
 
     stream.onerror = () => {
