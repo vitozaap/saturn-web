@@ -48,7 +48,7 @@ function InputOTPSlot({
       className={cn(
         "relative grid h-14 w-[46px] place-items-center border-y border-r border-input bg-card font-mono text-xl tabular-nums transition-[border-color,box-shadow] first:rounded-l-md first:border-l last:rounded-r-md",
         "data-[active=true]:z-10 data-[active=true]:border-l data-[active=true]:border-foreground data-[active=true]:ring-3 data-[active=true]:ring-ring/30",
-        "aria-invalid:border-destructive aria-invalid:text-destructive",
+        "aria-invalid:border-destructive aria-invalid:text-destructive data-[active=true]:aria-invalid:border-destructive data-[active=true]:aria-invalid:ring-destructive/20",
         className
       )}
       {...props}
