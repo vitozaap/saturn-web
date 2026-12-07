@@ -1,33 +1,31 @@
-import { redirect } from "next/navigation";
+import type { Metadata } from "next"
+import { redirect } from "next/navigation"
+import { Mail } from "lucide-react"
 
-import { OtpForm } from "@/components/forms/otpForm";
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card";
+import { AuthHeading, AuthPanel, BackToLogin, EmailChip } from "@/components/auth/auth-panel"
+import { OtpForm } from "@/components/forms/otpForm"
 
-export default async function Verify({
-    searchParams,
-}: {
-    searchParams: Promise<{ email?: string }>
-}) {
+export const metadata: Metadata = { title: "Verificar e-mail" }
+
+export default async function Verify({ searchParams }: { searchParams: Promise<{ email?: string }> }) {
     const { email } = await searchParams
     if (!email) redirect("/register")
 
     return (
-        <Card className="w-full">
-            <CardHeader>
-                <CardTitle>Confirme seu email</CardTitle>
-                <CardDescription>
-                    Enviamos um código de 6 dígitos para <span className="font-medium text-foreground wrap-anywhere">{email}</span>. O código vale por 5 minutos.
-                </CardDescription>
-            </CardHeader>
-            <CardContent>
-                <OtpForm email={email} />
-            </CardContent>
-        </Card>
+        <AuthPanel
+            heading={
+                <>
+                    <AuthHeading
+                        icon={Mail}
+                        title="Verifique seu e-mail"
+                        description="Enviamos um código de 6 dígitos para o endereço abaixo. Ele vale por 5 minutos."
+                    />
+                    <EmailChip email={email} changeHref="/register" />
+                </>
+            }
+            below={<BackToLogin />}
+        >
+            <OtpForm email={email} />
+        </AuthPanel>
     )
 }
