@@ -4,7 +4,7 @@ import { useEffect } from "react"
 import { toast } from "sonner"
 import { AnimatePresence, m } from "motion/react"
 
-import { fadeIn } from "@/lib/motion"
+import { heroSwap } from "@/lib/motion"
 import { UploadForm } from "../uploadForm"
 import { usePosterPair } from "./usePosterPair"
 import { UploaderContext } from "./uploader-context"
@@ -58,7 +58,7 @@ function UploaderScreens() {
 
     return (
         <AnimatePresence mode="wait" initial={false}>
-            <m.div key={screen} {...fadeIn}>
+            <m.div key={screen} {...heroSwap}>
                 {screen === "idle" && <UploadForm />}
                 {screen === "sending" && <SendingScreen />}
                 {screen === "compressing" && <CompressingScreen />}

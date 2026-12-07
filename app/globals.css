@@ -200,10 +200,16 @@
   --spacing-gutter: 2rem;         /* 32px → px-gutter (desktop) */
   --spacing-section: 6rem;        /* 96px → py-section */
 
-  /* animações */
+  /* movimento (design system §8): curvas. Sobrescrevem ease-out / ease-in-out do Tailwind. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);         /* entrar e sair */
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);     /* mover algo que já está na tela */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);      /* gaveta (curva do iOS / Vaul) */
+  --ease-squish: cubic-bezier(0.3, 1.6, 0.5, 1);      /* só na marca: gota e palavra-gesto */
+
+  /* animações contínuas */
   --animate-stripes: stripes 1s linear infinite;
   --animate-pulse-dot: pulse-dot 1.4s ease-in-out infinite;
-  --animate-squish: squish 0.7s cubic-bezier(0.3, 1.6, 0.5, 1);
+  --animate-squish: squish 0.7s var(--ease-squish);
   --animate-caret: caret 1s step-end infinite;
 
   @keyframes stripes { to { background-position: 17px 0; } }
@@ -213,6 +219,58 @@
     60% { transform: scale(0.96, 1.06); }
   }
   @keyframes caret { 50% { opacity: 0; } }
+}
+
+/* ───────── Movimento: entradas (design system §8) ─────────
+   Keyframes só com `from`, para terminar no valor que o elemento já tem.
+   Nomes próprios: `enter`/`exit` são do tw-animate-css (diálogo, menus). */
+@keyframes rise { from { opacity: 0; transform: translateY(var(--enter-distance, 8px)); } }
+@keyframes appear { from { opacity: 0; } }
+@keyframes bar-fill { from { transform: translateX(-100%); } }
+/* GestureWord usa `scale-x-110 scale-y-80`: no Tailwind 4 isso é a propriedade `scale`. */
+@keyframes gesture-in { from { scale: 1 1; } }
+@keyframes indeterminate {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(265%); }
+}
+
+/* Utilitários de entrada. Todos com fill `backwards`: seguram o `from` durante o atraso
+   e soltam o elemento no fim (não brigam com hover, press nem transições).
+   O atraso vem de --enter-delay, para dar ritmo por item: [--enter-delay:240ms]. */
+@utility animate-enter {
+  animation: rise 400ms var(--ease-out) var(--enter-delay, 0ms) backwards;
+}
+@utility animate-fade {
+  animation: appear var(--fade-duration, 300ms) ease-out var(--enter-delay, 0ms) backwards;
+}
+@utility animate-bar-fill {
+  animation: bar-fill 800ms var(--ease-out) var(--enter-delay, 0ms) backwards;
+}
+@utility animate-gesture-in {
+  animation: gesture-in 600ms var(--ease-squish) var(--enter-delay, 600ms) backwards;
+}
+/* Faixa de 38% que atravessa o trilho (só transform) com as listras andando. */
+@utility animate-indeterminate {
+  animation: indeterminate 1.6s var(--ease-in-out) infinite, var(--animate-stripes);
+}
+
+/* Primeira carga: os filhos diretos sobem 0 / 1 / 2 / 3 passos; do 5º em diante, juntos no 3º.
+   400ms por parte, 120ms entre partes (110ms em coluna única, abaixo de lg). */
+@utility stagger {
+  --stagger-step: 120ms;
+  @media (width < 64rem) { --stagger-step: 110ms; }
+  & > * { animation: rise 400ms var(--ease-out) var(--enter-delay, 0ms) backwards; }
+  & > :nth-child(2) { --enter-delay: var(--stagger-step); }
+  & > :nth-child(3) { --enter-delay: calc(var(--stagger-step) * 2); }
+  & > :nth-child(n + 4) { --enter-delay: calc(var(--stagger-step) * 3); }
+}
+/* Troca de estado no celular: bloco novo a 150ms, o seguinte a 300ms, o resto junto. */
+@utility stagger-swap {
+  @media (width < 48rem) {
+    &.stagger { --stagger-step: 150ms; }
+    &.stagger > :first-child { --enter-delay: var(--stagger-step); }
+    &.stagger > :nth-child(n + 2) { --enter-delay: calc(var(--stagger-step) * 2); }
+  }
 }
 
 @layer base {
@@ -338,21 +396,33 @@
 .dark .btn-raised { text-shadow: none; border-color: color-mix(in oklab, var(--primary) 78%, black); }
 .dark .btn-raised-destructive { text-shadow: none; }
 
+/* Movimento reduzido: menos, não zero. Sai o deslocamento, as listras e o elástico;
+   ficam os fades curtos e a barra avançando. Fora de @layer de propósito: regras sem
+   camada vencem as utilities, então os valores locais (ex.: [--enter-distance:10px]) caem. */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    --enter-distance: 0px;
+    /* tw-animate-css (diálogo, gaveta, menus): só o fade */
+    --tw-enter-translate-x: 0;
+    --tw-enter-translate-y: 0;
+    --tw-exit-translate-x: 0;
+    --tw-exit-translate-y: 0;
+    --tw-enter-scale: 1;
+    --tw-exit-scale: 1;
   }
-}
-
-/* Indeterminate bar (§5.6): the 38%-wide striped indicator slides across the track. */
-@keyframes indeterminate-slide {
-  0% { left: -38%; }
-  100% { left: 104%; }
-}
-.animate-indeterminate {
-  animation: indeterminate-slide 1.25s ease-in-out infinite;
+  .animate-bar-fill,
+  .animate-gesture-in,
+  [class*="animate-squish"],
+  .progress-striped {
+    animation: none;
+  }
+  /* indeterminado: parado, ocupando o trilho, a 60% */
+  .animate-indeterminate {
+    animation: none;
+    transform: none;
+    width: 100%;
+    opacity: 0.6;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,24 +1,17 @@
-"use client"
-
-import { m } from "motion/react"
-
-import { fadeIn } from "@/lib/motion"
+import { cn } from "@/lib/utils"
 
 type EntranceProps = {
+    /** Delay in ms. */
     delay?: number
     className?: string
     children: React.ReactNode
 }
 
-/**
- * Single-block screen entrance (design system §8): fade + 4px, ease-out.
- * Server components can use it around their content — children cross the
- * boundary untouched.
- */
+/** Single-block entrance (CSS `animate-enter`). Kept until the history and auth screens move to their own choreography. */
 export function Entrance({ delay = 0, className, children }: EntranceProps) {
     return (
-        <m.div className={className} {...fadeIn} transition={{ ...fadeIn.transition, delay }}>
+        <div className={cn("animate-enter", className)} style={{ "--enter-delay": `${delay}ms` } as React.CSSProperties}>
             {children}
-        </m.div>
+        </div>
     )
 }
