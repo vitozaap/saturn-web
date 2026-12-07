@@ -5,7 +5,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
 
-const indicatorVariants = cva("h-full rounded-full transition-[width] duration-300 ease-out", {
+const indicatorVariants = cva("h-full rounded-full", {
   variants: {
     tone: {
       default: "bg-primary",
@@ -25,10 +25,18 @@ type ProgressProps = Omit<ProgressPrimitive.Root.Props, "value"> &
     size?: "default" | "sm"
     /** Moving stripes while the server works. */
     striped?: boolean
+    /** Fill from zero once on mount (800ms, from 360ms): the result's before/after bars. */
+    fillIn?: boolean
   }
 
-function Progress({ className, value, tone, size = "default", striped = false, ...props }: ProgressProps) {
+/**
+ * The indicator is always full width and slides with `translateX` (design system §8:
+ * transform, never width). Base UI writes `width: X%` inline; our `style` is merged
+ * after it and wins. The track's `overflow-hidden` keeps the rounded end.
+ */
+function Progress({ className, value, tone, size = "default", striped = false, fillIn = false, ...props }: ProgressProps) {
   const indeterminate = value === null
+  const percent = indeterminate ? 0 : Math.min(100, Math.max(0, value))
   return (
     <ProgressPrimitive.Root data-slot="progress" value={value} className={cn("w-full", className)} {...props}>
       <ProgressPrimitive.Track
@@ -43,8 +51,12 @@ function Progress({ className, value, tone, size = "default", striped = false, .
           className={cn(
             indicatorVariants({ tone }),
             (striped || indeterminate) && "progress-striped",
-            indeterminate && "animate-indeterminate absolute inset-y-0 w-[38%]"
+            indeterminate
+              ? "animate-indeterminate absolute inset-y-0 left-0 w-[38%]"
+              : cn("transition-transform duration-240 ease-(--ease-out)", striped && "animate-stripes"),
+            fillIn && !indeterminate && "animate-bar-fill [--enter-delay:360ms]"
           )}
+          style={indeterminate ? undefined : { width: "100%", transform: `translateX(${percent - 100}%)` }}
         />
       </ProgressPrimitive.Track>
     </ProgressPrimitive.Root>

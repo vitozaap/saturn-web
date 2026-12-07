@@ -291,7 +291,7 @@
 }
 
 @layer utilities {
-  /* listras de "máquina trabalhando" no indicador do Progress */
+  /* listras de "máquina trabalhando" no indicador do Progress (o movimento é animate-stripes) */
   .progress-striped {
     background-image: repeating-linear-gradient(
       -45deg,
@@ -299,7 +299,6 @@
       color-mix(in oklab, var(--foreground) 10%, transparent) 6px 12px
     );
     background-size: 17px 17px;
-    animation: var(--animate-stripes);
   }
   /* fundo pontilhado do Dropzone */
   .bg-dots {
@@ -413,7 +412,7 @@
   .animate-bar-fill,
   .animate-gesture-in,
   [class*="animate-squish"],
-  .progress-striped {
+  .animate-stripes {
     animation: none;
   }
   /* indeterminado: parado, ocupando o trilho, a 60% */
