@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Copy, Download, Ellipsis, Trash2 } from "lucide-react"
+import { Copy, Download, Ellipsis, LoaderCircle, Trash2 } from "lucide-react"
 
 import type { Compression } from "@/lib/types"
 import {
@@ -23,6 +23,7 @@ export function RowActions({ comp, actions }: { comp: Compression; actions: Comp
     const [confirming, setConfirming] = useState(false)
     const downloadable = comp.status === "COMPLETED"
     const busy = comp.status === "PROCESSING" || comp.status === "QUEUED" || actions.isDeleting
+    const deleting = actions.isDeleting
 
     return (
         <div className="flex items-center justify-end gap-0.5">
@@ -31,10 +32,12 @@ export function RowActions({ comp, actions }: { comp: Compression; actions: Comp
                     variant="ghost"
                     size="icon-sm"
                     className="max-md:size-11"
-                    aria-label={`Baixar ${comp.filename}`}
+                    aria-label={actions.isRequestingLink ? `Gerando o link de ${comp.filename}` : `Baixar ${comp.filename}`}
+                    aria-busy={actions.isRequestingLink}
+                    disabled={actions.isRequestingLink}
                     onClick={() => actions.download()}
                 >
-                    <Download />
+                    {actions.isRequestingLink ? <LoaderCircle className="animate-spin" /> : <Download />}
                 </Button>
             )}
             <DropdownMenu>
@@ -44,7 +47,7 @@ export function RowActions({ comp, actions }: { comp: Compression; actions: Comp
                     <Ellipsis />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                    <DropdownMenuItem disabled={!downloadable} onClick={() => actions.copyLink()}>
+                    <DropdownMenuItem disabled={!downloadable || actions.isRequestingLink} onClick={() => actions.copyLink()}>
                         <Copy />
                         Copiar link
                     </DropdownMenuItem>
@@ -55,7 +58,8 @@ export function RowActions({ comp, actions }: { comp: Compression; actions: Comp
                     </DropdownMenuItem>
                 </DropdownMenuContent>
             </DropdownMenu>
-            <AlertDialog open={confirming} onOpenChange={setConfirming}>
+            {/* Stays open while the delete runs; closes itself once it succeeds. */}
+            <AlertDialog open={confirming} onOpenChange={(open) => !deleting && setConfirming(open)}>
                 <AlertDialogContent>
                     <AlertDialogHeader>
                         <AlertDialogTitle>Excluir este vídeo?</AlertDialogTitle>
@@ -64,16 +68,15 @@ export function RowActions({ comp, actions }: { comp: Compression; actions: Comp
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                        <AlertDialogCancel>Manter</AlertDialogCancel>
+                        <AlertDialogCancel disabled={deleting}>Manter</AlertDialogCancel>
                         <AlertDialogAction
                             variant="destructive"
-                            onClick={() => {
-                                setConfirming(false)
-                                actions.remove()
-                            }}
+                            disabled={deleting}
+                            aria-busy={deleting}
+                            onClick={() => actions.remove(() => setConfirming(false))}
                         >
-                            <Trash2 />
-                            Excluir
+                            {deleting ? <LoaderCircle className="animate-spin" /> : <Trash2 />}
+                            {deleting ? "Excluindo…" : "Excluir"}
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>
