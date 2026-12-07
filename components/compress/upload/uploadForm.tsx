@@ -77,7 +77,7 @@ export function UploadForm() {
                         eyebrow="Seu app de ferramentas de mídia"
                         title={
                             <>
-                                Dê outra <GestureWord>forma</GestureWord>
+                                Dê outra <GestureWord animate>forma</GestureWord>
                                 <br className="hidden md:block" /> aos seus vídeos.
                             </>
                         }
