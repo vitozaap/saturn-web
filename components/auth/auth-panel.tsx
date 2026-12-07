@@ -25,7 +25,12 @@ export function AuthHeading({
     )
 }
 
-/** The access card (size lg) and the line under it (switch link or way back). */
+/**
+ * The access card (size lg) and the line under it (switch link or way back).
+ * Entrance (design system §8, "login e cadastro"): the card rises 10px in 400ms and
+ * the line under it follows 200ms later. The fields don't stagger, so the form is
+ * ready at once.
+ */
 export function AuthPanel({
     heading,
     children,
@@ -37,11 +42,11 @@ export function AuthPanel({
 }) {
     return (
         <div className="flex w-full flex-col items-center gap-6">
-            <Card size="lg" className="w-full max-md:p-6">
+            <Card size="lg" className="w-full animate-enter [--enter-distance:10px] max-md:p-6">
                 {heading}
                 <div className="mt-7">{children}</div>
             </Card>
-            {below}
+            {below && <div className="animate-enter [--enter-delay:200ms]">{below}</div>}
         </div>
     )
 }

@@ -29,7 +29,13 @@ export default function Dropzone({ getRootProps, getInputProps, isDragActive, in
             )}
         >
             <input {...getInputProps()} />
-            <span className="origin-bottom rounded-[calc(var(--radius-lg)+4px)] bg-card p-2.5 shadow-[0_0_0_1px_var(--border),0_6px_16px_-8px_rgb(17_17_16/0.25)] group-hover:animate-squish">
+            {/* The drop squishes once on hover and when a file is dragged over (hover doesn't fire mid-drag). */}
+            <span
+                className={cn(
+                    "origin-bottom rounded-[calc(var(--radius-lg)+4px)] bg-card p-2.5 shadow-[0_0_0_1px_var(--border),0_6px_16px_-8px_rgb(17_17_16/0.25)] group-hover:animate-squish",
+                    isDragActive && "animate-squish"
+                )}
+            >
                 <Logo size="mark" />
             </span>
             <span className="flex flex-col gap-1">

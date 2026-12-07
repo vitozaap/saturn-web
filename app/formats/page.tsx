@@ -1,19 +1,32 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { FileVideo } from "lucide-react"
+import { FileVideo, Upload } from "lucide-react"
 
 import { AppMain } from "@/components/app-main"
-import { ListRow, ListRows } from "@/components/compress/list-row"
+import { Stat } from "@/components/compress/stat"
 import { ToolHero, ToolLayout } from "@/components/compress/tool-layout"
 import { Alert, AlertContent, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 
 export const metadata: Metadata = {
     title: "Formatos",
-    description: "MP4, MOV, WEBM, MKV e AVI até 500 MB. A saída vem no mesmo formato do arquivo enviado, só que mais leve.",
+    description:
+        "MP4, MOV, WEBM, MKV e AVI até 500 MB. Hoje o resultado sai no mesmo formato que entrou, só que mais leve. Imagens chegam em breve.",
 }
 
+const FORMATS = [
+    { ext: ".mp4", name: "MP4", description: "Roda em todo lugar: celular, web, WhatsApp, TV.", common: true },
+    { ext: ".mov", name: "QuickTime", description: "O formato das gravações do iPhone e do Mac." },
+    { ext: ".webm", name: "WebM", description: "Feito para sites e vídeos embutidos." },
+    { ext: ".mkv", name: "Matroska", description: "Comum em gravações de tela e arquivos longos." },
+    { ext: ".avi", name: "AVI", description: "Formato antigo, ainda aceito." },
+]
+
+const IMAGE_FORMATS = [".jpg", ".png", ".webp", ".heic", ".avif"]
+
+/** Canvas frames 16 (HZyrGO8k2n desktop, e92QUtn8su mobile). Only the hero and its card enter. */
 export default function Formats() {
     return (
         <AppMain>
@@ -21,20 +34,57 @@ export default function Formats() {
                 hero={
                     <ToolHero
                         eyebrow="Formatos"
-                        title="O que entra no Proteu."
-                        lead="Vídeos de até 500 MB. A saída vem no mesmo formato do arquivo enviado, só que mais leve."
-                    />
+                        title={
+                            <>
+                                O que entra
+                                <br className="hidden md:block" /> no Proteu.
+                            </>
+                        }
+                        lead="Os formatos de vídeo mais comuns, até 500 MB. Hoje o resultado sai no mesmo formato que entrou, só que mais leve."
+                    >
+                        {/* On phones the stats sit right under the lead, without the rule. */}
+                        <div className="mt-6 flex gap-8 lg:mt-10 lg:gap-10 lg:border-t lg:pt-6">
+                            <Stat
+                                className="p-0 md:p-0"
+                                label="Tamanho máximo"
+                                value="500 MB"
+                                caption={
+                                    <>
+                                        <span className="hidden md:inline">por vídeo, </span>sem conta
+                                    </>
+                                }
+                            />
+                            <Stat className="p-0 md:p-0" label="Saída" value="mesmo formato" caption="converter em breve" />
+                        </div>
+                    </ToolHero>
                 }
             >
                 <Card>
-                    <ListRows>
-                        <ListRow label="Roda em todo lugar: celular, web, WhatsApp, TV" meta=".mp4" />
-                        <ListRow label="O formato das gravações do iPhone e do Mac" meta=".mov" />
-                        <ListRow label="Feito pra sites e vídeos embutidos" meta=".webm" />
-                        <ListRow label="Comum em gravações de tela e arquivos longos" meta=".mkv" />
-                        <ListRow label="Formato antigo, ainda aceito" meta=".avi" />
-                    </ListRows>
-                    <Alert variant="muted" className="mt-6">
+                    <div className="mb-1.5 flex items-baseline justify-between gap-4">
+                        <h2 className="text-sm font-medium tracking-tight">Vídeo</h2>
+                        <span className="label-mono">
+                            5 <span className="hidden md:inline">formatos </span>principais
+                        </span>
+                    </div>
+                    <ul>
+                        {FORMATS.map(({ ext, name, description, common }) => (
+                            <li
+                                key={ext}
+                                className="grid grid-cols-[64px_minmax(0,1fr)] items-start gap-4 border-t py-4 md:grid-cols-[88px_minmax(0,1fr)_auto] md:items-center"
+                            >
+                                <span className="font-mono text-sm font-medium">{ext}</span>
+                                <div className="min-w-0">
+                                    <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
+                                        {name}
+                                        {common && <Badge className="md:hidden">Mais comum</Badge>}
+                                    </p>
+                                    <p className="mt-0.5 text-xs text-pretty text-muted-foreground">{description}</p>
+                                </div>
+                                {common && <Badge className="max-md:hidden">Mais comum</Badge>}
+                            </li>
+                        ))}
+                    </ul>
+                    <Alert variant="muted" className="mt-5">
                         <FileVideo />
                         <AlertContent>
                             <AlertTitle>Outros formatos também</AlertTitle>
@@ -44,10 +94,35 @@ export default function Formats() {
                         </AlertContent>
                     </Alert>
                     <Link href="/" className={buttonVariants({ size: "lg", className: "mt-6 w-full" })}>
-                        Comprimir um vídeo
+                        <Upload />
+                        Escolher um vídeo
                     </Link>
                 </Card>
             </ToolLayout>
+
+            <section
+                aria-labelledby="imagens"
+                className="grid gap-5 border-t px-4 pt-10 pb-12 md:px-gutter md:pt-14 md:pb-[72px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-14"
+            >
+                <div>
+                    <p className="label-mono">Em breve</p>
+                    <h2 id="imagens" className="mt-3 text-xl font-semibold tracking-[-0.03em] md:text-3xl">
+                        Imagens também.
+                    </h2>
+                    <p className="mt-3 max-w-[400px] text-sm leading-normal text-pretty text-muted-foreground">
+                        <span className="hidden md:inline">Depois dos vídeos, as</span>
+                        <span className="md:hidden">As</span> mesmas ferramentas chegam para fotos: comprimir, converter e
+                        redimensionar.
+                    </p>
+                </div>
+                <ul aria-label="Formatos de imagem" className="flex flex-wrap content-start gap-2 lg:pt-[30px]">
+                    {IMAGE_FORMATS.map((ext) => (
+                        <li key={ext}>
+                            <Badge variant="outline">{ext}</Badge>
+                        </li>
+                    ))}
+                </ul>
+            </section>
         </AppMain>
     )
 }

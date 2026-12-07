@@ -9,21 +9,64 @@ import { CircleAlert, Upload } from "lucide-react"
 
 import { GestureWord } from "@/components/compress/gesture-word"
 import { ListRow, ListRows } from "@/components/compress/list-row"
-import { ToolHero, ToolLayout } from "@/components/compress/tool-layout"
+import { ToolHero } from "@/components/compress/tool-layout"
 import { Alert, AlertActions, AlertContent, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
 import { useIsRegistered } from "@/lib/useIsRegistered"
+import { cn } from "@/lib/utils"
 import Dropzone from "./dropzone"
 import { Presets } from "./presets"
 import { describeRejections, type FileProblem } from "./rejection"
 import { UploaderContext } from "./uploader/uploader-context"
 import { ACCEPTED_TYPES, compressionSchema, ICompressionForm, MAX_SIZE } from "./validation"
 
-/** Início: hero + the tool card (dropzone, presets, file picker). Dropping a valid file submits right away. */
+/** Início, text column: the pitch, the three steps and the sign-in nudge (desktop). */
+export function IdleHero({ enter }: { enter: boolean }) {
+    const { isRegistered } = useIsRegistered()
+    return (
+        <ToolHero
+            enter={enter}
+            eyebrow="Seu app de ferramentas de mídia"
+            title={
+                <>
+                    Dê outra <GestureWord animate={enter}>forma</GestureWord>
+                    <br className="hidden md:block" /> aos seus vídeos.
+                </>
+            }
+            lead="Comprima qualquer vídeo e baixe na hora! Sem perder a qualidade que realmente importa."
+        >
+            <ListRows className="mt-12 hidden lg:block">
+                <ListRow index="01" label="Escolha o vídeo" meta="até 500 MB" />
+                <ListRow index="02" label="Escolha o nível de compressão" meta="low · mid · high" />
+                <ListRow index="03" label="Baixe o resultado" meta="simples assim" />
+            </ListRows>
+            {!isRegistered && (
+                <p className="mt-5 hidden text-sm leading-normal text-muted-foreground lg:block">
+                    Até 500 MB sem conta. <LoginLink /> para mais funcionalidades.
+                </p>
+            )}
+        </ToolHero>
+    )
+}
+
+/** On phones the tool sits on the page itself, without the card chrome (frame 01 mobile). */
+export const IDLE_CARD_CLASS =
+    "max-md:overflow-visible max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:p-0 max-md:shadow-none"
+
+/** Início, below the card on phones and tablets: the sign-in nudge. */
+export function IdleAfter({ className }: { className?: string }) {
+    const { isRegistered } = useIsRegistered()
+    if (isRegistered) return null
+    return (
+        <p className={cn("px-4 text-center text-sm leading-normal text-muted-foreground lg:hidden", className)}>
+            Até 500 MB sem conta. <LoginLink /> para mais funcionalidades.
+        </p>
+    )
+}
+
+/** Início, card content: dropzone, presets, file picker. Dropping a valid file submits right away. */
 export function UploadForm() {
     const actorRef = UploaderContext.useActorRef()
-    const { isRegistered } = useIsRegistered()
     const [problem, setProblem] = useState<FileProblem | null>(null)
     const methods = useForm<ICompressionForm>({
         resolver: zodResolver(compressionSchema),
@@ -71,70 +114,36 @@ export function UploadForm() {
 
     return (
         <FormProvider {...methods}>
-            <ToolLayout
-                hero={
-                    <ToolHero
-                        eyebrow="Seu app de ferramentas de mídia"
-                        title={
-                            <>
-                                Dê outra <GestureWord>forma</GestureWord>
-                                <br className="hidden md:block" /> aos seus vídeos.
-                            </>
-                        }
-                        lead="Comprima qualquer vídeo e baixe na hora! Sem perder a qualidade que realmente importa."
-                    >
-                        <ListRows className="mt-12 hidden lg:block">
-                            <ListRow index="01" label="Escolha o vídeo" meta="até 500 MB" />
-                            <ListRow index="02" label="Escolha o nível de compressão" meta="low · mid · high" />
-                            <ListRow index="03" label="Baixe o resultado" meta="simples assim" />
-                        </ListRows>
-                        {!isRegistered && (
-                            <p className="mt-5 hidden text-sm leading-normal text-muted-foreground lg:block">
-                                Até 500 MB sem conta. <LoginLink /> para mais funcionalidades.
-                            </p>
-                        )}
-                    </ToolHero>
-                }
-            >
-                {/* On phones the tool sits on the page itself, without the card chrome (frame 01 mobile). */}
-                <Card className="max-md:overflow-visible max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:p-0 max-md:shadow-none">
-                    <form onSubmit={onUpload} className="flex flex-col gap-4">
-                        <Dropzone
-                            getRootProps={getRootProps}
-                            getInputProps={getInputProps}
-                            isDragActive={isDragActive}
-                            invalid={problem !== null}
-                        />
-                        {problem && (
-                            <Alert variant="destructive">
-                                <CircleAlert />
-                                <AlertContent>
-                                    <AlertTitle>{problem.title}</AlertTitle>
-                                    <AlertDescription>{problem.description}</AlertDescription>
-                                    <AlertActions>
-                                        <Button type="button" size="sm" onClick={open}>
-                                            <Upload />
-                                            Escolher outro
-                                        </Button>
-                                    </AlertActions>
-                                </AlertContent>
-                            </Alert>
-                        )}
-                        <Button type="button" size="lg" className="w-full md:order-last md:mt-2" onClick={open}>
-                            <Upload />
-                            Escolher arquivo
-                        </Button>
-                        <div className="mt-2 md:mt-3">
-                            <Presets />
-                        </div>
-                    </form>
-                </Card>
-                {!isRegistered && (
-                    <p className="px-4 text-center text-sm leading-normal text-muted-foreground lg:hidden">
-                        Até 500 MB sem conta. <LoginLink /> para mais funcionalidades.
-                    </p>
+            <form onSubmit={onUpload} className="flex flex-col gap-4">
+                <Dropzone
+                    getRootProps={getRootProps}
+                    getInputProps={getInputProps}
+                    isDragActive={isDragActive}
+                    invalid={problem !== null}
+                />
+                {problem && (
+                    <Alert variant="destructive" className="animate-enter">
+                        <CircleAlert />
+                        <AlertContent>
+                            <AlertTitle>{problem.title}</AlertTitle>
+                            <AlertDescription>{problem.description}</AlertDescription>
+                            <AlertActions>
+                                <Button type="button" size="sm" onClick={open}>
+                                    <Upload />
+                                    Escolher outro
+                                </Button>
+                            </AlertActions>
+                        </AlertContent>
+                    </Alert>
                 )}
-            </ToolLayout>
+                <Button type="button" size="lg" className="w-full md:order-last md:mt-2" onClick={open}>
+                    <Upload />
+                    Escolher arquivo
+                </Button>
+                <div className="mt-2 md:mt-3">
+                    <Presets />
+                </div>
+            </form>
         </FormProvider>
     )
 }

@@ -10,7 +10,7 @@ export function Stat({
 }: {
     label: string
     value: string
-    caption?: string
+    caption?: React.ReactNode
     tone?: "default" | "signal"
     className?: string
 }) {

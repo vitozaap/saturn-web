@@ -3,8 +3,21 @@ import { cn } from "@/lib/utils"
 /**
  * Two columns from lg: the hero on the left, the tool card on the right.
  * One column below, hero first.
+ *
+ * `enter` (first load, design system §8): the card column rises at 240ms, in step
+ * with the hero's title; in one column it waits for the hero (330ms).
  */
-export function ToolLayout({ hero, children, className }: { hero: React.ReactNode; children: React.ReactNode; className?: string }) {
+export function ToolLayout({
+    hero,
+    children,
+    className,
+    enter = true,
+}: {
+    hero: React.ReactNode
+    children: React.ReactNode
+    className?: string
+    enter?: boolean
+}) {
     return (
         <section
             className={cn(
@@ -13,7 +26,14 @@ export function ToolLayout({ hero, children, className }: { hero: React.ReactNod
             )}
         >
             {hero}
-            <div className="flex min-w-0 flex-col gap-4">{children}</div>
+            <div
+                className={cn(
+                    "flex min-w-0 flex-col gap-4",
+                    enter && "animate-enter [--enter-delay:240ms] max-lg:[--enter-delay:330ms]"
+                )}
+            >
+                {children}
+            </div>
         </section>
     )
 }
@@ -25,12 +45,15 @@ type ToolHeroProps = {
     title: React.ReactNode
     lead?: React.ReactNode
     children?: React.ReactNode
+    /** First load: eyebrow, title, lead and the extra content rise 0/120/240/360ms. */
+    enter?: boolean
+    className?: string
 }
 
 /** Eyebrow → title → lead → extra content, with the vertical rhythm of §3.6. */
-export function ToolHero({ eyebrow, eyebrowTone = "default", title, lead, children }: ToolHeroProps) {
+export function ToolHero({ eyebrow, eyebrowTone = "default", title, lead, children, enter = true, className }: ToolHeroProps) {
     return (
-        <div className="min-w-0 lg:pt-5">
+        <div className={cn("min-w-0 lg:pt-5", enter && "stagger", className)}>
             <p className={cn("label-mono", eyebrowTone === "destructive" && "text-destructive")}>{eyebrow}</p>
             <h1 className="mt-4 text-display-sm leading-tight font-semibold tracking-display text-balance md:mt-[22px] md:text-display">
                 {title}
@@ -40,7 +63,7 @@ export function ToolHero({ eyebrow, eyebrowTone = "default", title, lead, childr
                     {lead}
                 </p>
             )}
-            {children}
+            {children && <div>{children}</div>}
         </div>
     )
 }

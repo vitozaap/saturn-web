@@ -62,3 +62,15 @@ export function historyTotals(videos: Compression[]) {
         mean,
     }
 }
+
+/**
+ * Row entrance (design system §8, "lista"). First load: fade 300ms from 450ms,
+ * +50ms per row, the 6th row on all together. After a filter, search or page
+ * change: only the new rows fade, 200ms, no sequence.
+ */
+export function rowEnterStyle(index: number, firstLoad: boolean): React.CSSProperties {
+    const vars: Record<`--${string}`, string> = firstLoad
+        ? { "--enter-delay": `${450 + 50 * Math.min(index, 5)}ms` }
+        : { "--fade-duration": "200ms" }
+    return vars as React.CSSProperties
+}
