@@ -1,69 +1,53 @@
 import type { Metadata } from "next"
+import Link from "next/link"
+import { FileVideo } from "lucide-react"
 
-import { FormatCard } from "@/components/marketing/formatCard"
-import { MarketingPage } from "@/components/marketing/marketingPage"
-import { Float } from "@/components/motion/ambient"
+import { AppMain } from "@/components/app-main"
+import { ListRow, ListRows } from "@/components/compress/list-row"
+import { ToolHero, ToolLayout } from "@/components/compress/tool-layout"
+import { Alert, AlertContent, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { buttonVariants } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
 
 export const metadata: Metadata = {
-    title: "Formatos — Squish",
-    description:
-        "MP4, WebM e MOV até 500 MB. A saída vem no mesmo formato do arquivo enviado, só bem mais leve.",
+    title: "Formatos",
+    description: "MP4, MOV, WEBM, MKV e AVI até 500 MB. A saída vem no mesmo formato do arquivo enviado, só que mais leve.",
 }
 
 export default function Formats() {
     return (
-        <MarketingPage
-            badge="Entra pesado, sai leve"
-            badgeClassName="rotate-2"
-            title="O que entra no squish."
-            lead={
-                <>
-                    <span className="hidden md:inline">
-                        Esses são os formatos que a gente espreme hoje.{" "}
-                    </span>
-                    A saída vem no mesmo formato — só que bem mais leve.
-                </>
-            }
-            bullets={[
-                { label: "Até 500 MB por vídeo", tone: "primary" },
-                { label: "Saída no mesmo formato", tone: "coral" },
-                { label: "Qualidade preservada", tone: "gold" },
-            ]}
-            bulletsClassName="flex-row flex-wrap justify-center gap-3.5"
-            secondary={{ href: "/help", label: "como funciona?" }}
-            footnote={
-                <>
-                    <span>MKV, AVI e outros costumam funcionar também.</span>
-                    <span>sentiu falta de um formato? conta pra gente :)</span>
-                </>
-            }
-            decor={
-                <>
-                    <Float className="top-3/10 right-[10%] hidden size-3 rounded-full bg-primary/20 md:block" />
-                    <Float
-                        className="bottom-1/4 left-[9%] hidden font-mono text-base font-bold text-primary/25 md:block"
-                        delay={0.8}
-                    >
-                        +
-                    </Float>
-                </>
-            }
-        >
-            <FormatCard extension=".MP4" reduction="até −83%" title="O queridinho universal">
-                Roda em todo lugar: celular, web, WhatsApp, TV. Se está em dúvida, é ele.
-            </FormatCard>
-            <FormatCard
-                extension=".WEBM"
-                reduction="até −86%"
-                highlight
-                title="Feito pra web"
-                className="-rotate-1"
+        <AppMain>
+            <ToolLayout
+                hero={
+                    <ToolHero
+                        eyebrow="Formatos"
+                        title="O que entra no Proteu."
+                        lead="Vídeos de até 500 MB. A saída vem no mesmo formato do arquivo enviado, só que mais leve."
+                    />
+                }
             >
-                Ideal pra sites e vídeos embutidos. É o que mais encolhe no geral.
-            </FormatCard>
-            <FormatCard extension=".MOV" reduction="até −83%" title="Direto do iPhone e do Mac">
-                O formato das gravações da Apple costuma ser gigante.
-            </FormatCard>
-        </MarketingPage>
+                <Card>
+                    <ListRows>
+                        <ListRow label="Roda em todo lugar: celular, web, WhatsApp, TV" meta=".mp4" />
+                        <ListRow label="O formato das gravações do iPhone e do Mac" meta=".mov" />
+                        <ListRow label="Feito pra sites e vídeos embutidos" meta=".webm" />
+                        <ListRow label="Comum em gravações de tela e arquivos longos" meta=".mkv" />
+                        <ListRow label="Formato antigo, ainda aceito" meta=".avi" />
+                    </ListRows>
+                    <Alert variant="muted" className="mt-6">
+                        <FileVideo />
+                        <AlertContent>
+                            <AlertTitle>Outros formatos também</AlertTitle>
+                            <AlertDescription>
+                                M4V, MPG, OGV e 3GP costumam funcionar. A checagem lê o conteúdo do arquivo, não só a extensão.
+                            </AlertDescription>
+                        </AlertContent>
+                    </Alert>
+                    <Link href="/" className={buttonVariants({ size: "lg", className: "mt-6 w-full" })}>
+                        Comprimir um vídeo
+                    </Link>
+                </Card>
+            </ToolLayout>
+        </AppMain>
     )
 }

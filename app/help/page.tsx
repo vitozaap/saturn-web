@@ -1,64 +1,52 @@
 import type { Metadata } from "next"
-import { ArrowDownToLine, ArrowUpFromLine } from "lucide-react"
+import Link from "next/link"
+import { Clock } from "lucide-react"
 
-import { MarketingPage } from "@/components/marketing/marketingPage"
-import { StepCard } from "@/components/marketing/stepCard"
-import { Float } from "@/components/motion/ambient"
-import { LogoMark } from "@/components/logo"
+import { AppMain } from "@/components/app-main"
+import { ListRow, ListRows } from "@/components/compress/list-row"
+import { ToolHero, ToolLayout } from "@/components/compress/tool-layout"
+import { Alert, AlertContent, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { buttonVariants } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
 
 export const metadata: Metadata = {
-    title: "Como funciona — Squish",
-    description:
-        "Três passos para comprimir seu vídeo: solte o arquivo, a gente espreme na nuvem e você baixa na hora.",
+    title: "Como funciona",
+    description: "Três passos para comprimir seu vídeo: escolha o arquivo, a gente comprime na nuvem e você baixa na hora.",
 }
 
 export default function Help() {
     return (
-        <MarketingPage
-            badge="Simples assim"
-            badgeClassName="-rotate-2"
-            title="Três passos. Zero complicação."
-            lead={
-                <>
-                    Sem instalar nada, sem criar conta, sem ler manual.
-                    <span className="hidden md:inline">
-                        {" "}
-                        É só soltar o vídeo e deixar a gente espremer.
-                    </span>
-                </>
-            }
-            bullets={[
-                { label: "Grátis, de verdade", tone: "primary" },
-                { label: "Sem marca d'água", tone: "coral" },
-                { label: "Excluído do servidor em 24h", tone: "gold" },
-            ]}
-            secondary={{ href: "/formats", label: "ver formatos suportados" }}
-            decor={
-                <>
-                    <Float className="top-1/4 left-[8%] hidden size-3 rounded-full bg-primary/20 md:block" />
-                    <Float
-                        className="top-3/5 right-[7%] hidden font-mono text-sm font-bold text-primary/30 md:block"
-                        delay={0.4}
-                    >
-                        −82%
-                    </Float>
-                </>
-            }
-        >
-            <StepCard step="01" title="Solte o vídeo" icon={<ArrowUpFromLine className="size-5" />}>
-                Arraste pra página ou escolha um arquivo. MP4, WebM e MOV — até 500 MB.
-            </StepCard>
-            <StepCard
-                step="02"
-                title="A gente espreme"
-                featured
-                icon={<LogoMark className="size-5" />}
+        <AppMain>
+            <ToolLayout
+                hero={
+                    <ToolHero
+                        eyebrow="Como funciona"
+                        title="Três passos. Nenhuma complicação."
+                        lead="Sem instalar nada e sem criar conta. Você escolhe o vídeo, a gente comprime na nuvem e você baixa."
+                    />
+                }
             >
-                Compressão na nuvem que tira o peso desnecessário e mantém a nitidez que importa.
-            </StepCard>
-            <StepCard step="03" title="Baixe na hora" icon={<ArrowDownToLine className="size-5" />}>
-                Seu vídeo leve fica pronto em segundos e disponível pra baixar por 24 horas.
-            </StepCard>
-        </MarketingPage>
+                <Card>
+                    <ListRows>
+                        <ListRow index="01" label="Escolha o vídeo" meta="até 500 MB" />
+                        <ListRow index="02" label="Escolha o nível de compressão" meta="low · mid · high" />
+                        <ListRow index="03" label="A gente comprime na nuvem" meta="ffmpeg" />
+                        <ListRow index="04" label="Baixe o resultado" meta="na hora" />
+                    </ListRows>
+                    <Alert variant="muted" className="mt-6">
+                        <Clock />
+                        <AlertContent>
+                            <AlertTitle>Disponível por 24h</AlertTitle>
+                            <AlertDescription>
+                                Depois de um dia, o vídeo enviado e o comprimido são apagados do servidor.
+                            </AlertDescription>
+                        </AlertContent>
+                    </Alert>
+                    <Link href="/" className={buttonVariants({ size: "lg", className: "mt-6 w-full" })}>
+                        Comprimir um vídeo
+                    </Link>
+                </Card>
+            </ToolLayout>
+        </AppMain>
     )
 }
