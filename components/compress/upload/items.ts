@@ -1,28 +1,32 @@
+import type { Preset } from "@/lib/types"
 
-
-interface Preset {
+export interface PresetItem {
+    selector: Preset
     title: string
-    selector: "HIGH" | "MID" | "LOW"
     description: string
+    /** Typical output size, % of the original. Only a guide: the real ratio comes from the worker. */
+    estimate: number
     recommended?: boolean
 }
 
-export const items: Preset[] = [
+export const items: PresetItem[] = [
     {
+        selector: "LOW",
         title: "Máxima economia",
         description: "Encolhe ao máximo. Bom pra WhatsApp, prévias e rascunhos.",
-        selector: "LOW"
+        estimate: 20,
     },
     {
+        selector: "MID",
         title: "Equilibrado",
         description: "Bem menor, sem perda visível. O ideal pra quase tudo.",
-        selector: "MID",
-        recommended: true
+        estimate: 35,
+        recommended: true,
     },
     {
+        selector: "HIGH",
         title: "Máxima qualidade",
         description: "Prioriza cada detalhe. Pra apresentações e publicação.",
-        selector: "HIGH",
+        estimate: 60,
     },
-
 ]

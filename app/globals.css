@@ -4,226 +4,353 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* ───────── Tema claro ───────── */
+:root {
+  --background: #f5f5f3;            /* chapa de zinco */
+  --foreground: #111110;            /* esmalte preto */
+  --card: #ffffff;
+  --card-foreground: #111110;
+  --popover: #ffffff;
+  --popover-foreground: #111110;
+  --primary: #111110;
+  --primary-foreground: #ffffff;
+  --secondary: #ecece9;             /* aço escovado */
+  --secondary-foreground: #111110;
+  --muted: #ecece9;
+  --muted-foreground: #6b6b67;      /* grafite, 5.0:1 sobre o fundo */
+  --accent: #efefec;                /* hover de ghost/outline (NÃO é a cor da marca) */
+  --accent-foreground: #111110;
+  --destructive: #d3301f;           /* botão de emergência */
+  --destructive-foreground: #ffffff;
+  --border: #e3e3df;
+  --input: #d8d8d3;
+  --ring: #9e9e98;
+  --signal: #ffd100;                /* A cor da marca */
+  --signal-foreground: #111110;
+  --signal-soft: #fff6c7;           /* tinta pálida: hover do Dropzone, linha destacada */
+  --overlay: rgb(17 17 16 / 0.48);  /* fundo de Dialog/Sheet */
+  --card-shadow: 0 1px 2px rgb(17 17 16 / 0.04), 0 8px 24px -12px rgb(17 17 16 / 0.08);
+
+  --chart-1: #111110;
+  --chart-2: #ffd100;
+  --chart-3: #6b6b67;
+  --chart-4: #9e9e98;
+  --chart-5: #d8d8d3;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #111110;
+  --sidebar-primary: #111110;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #efefec;
+  --sidebar-accent-foreground: #111110;
+  --sidebar-border: #e3e3df;
+  --sidebar-ring: #9e9e98;
+
+  /* Raios: valores redondos de fallback (Safari/Firefox sem corner-shape) */
+  --r-sm: 0.4375rem;  /* 7px  */
+  --r-md: 0.625rem;   /* 10px */
+  --r-lg: 0.9375rem;  /* 15px */
+  --radius: var(--r-lg);
+}
+
+/* ───────── Tema escuro ───────── */
+.dark {
+  --background: #0e0e0d;
+  --foreground: #f2f2ef;
+  --card: #171716;
+  --card-foreground: #f2f2ef;
+  --popover: #1c1c1b;
+  --popover-foreground: #f2f2ef;
+  --primary: #f2f2ef;               /* botão principal inverte: claro com texto escuro */
+  --primary-foreground: #111110;
+  --secondary: #242422;
+  --secondary-foreground: #f2f2ef;
+  --muted: #242422;
+  --muted-foreground: #a1a19b;
+  --accent: #2a2a28;
+  --accent-foreground: #f2f2ef;
+  --destructive: #f0604d;           /* mais claro para manter contraste no escuro */
+  --destructive-foreground: #111110;
+  --border: #2a2a28;
+  --input: #383835;
+  --ring: #6f6f69;
+  --signal: #ffd100;                /* a marca NÃO muda de cor */
+  --signal-foreground: #111110;
+  --signal-soft: #2e2706;
+  --overlay: rgb(0 0 0 / 0.6);
+  --card-shadow: 0 0 0 0 transparent; /* no escuro, a borda faz o papel da sombra */
+
+  --chart-1: #f2f2ef;
+  --chart-2: #ffd100;
+  --chart-3: #a1a19b;
+  --chart-4: #6f6f69;
+  --chart-5: #383835;
+
+  --sidebar: #171716;
+  --sidebar-foreground: #f2f2ef;
+  --sidebar-primary: #f2f2ef;
+  --sidebar-primary-foreground: #111110;
+  --sidebar-accent: #2a2a28;
+  --sidebar-accent-foreground: #f2f2ef;
+  --sidebar-border: #2a2a28;
+  --sidebar-ring: #6f6f69;
+}
+
+/* Raios de squircle (~1.7× o equivalente redondo) onde há suporte */
+@supports (corner-shape: squircle) {
+  :root {
+    --r-sm: 0.75rem;    /* 12px */
+    --r-md: 1.0625rem;  /* 17px */
+    --r-lg: 1.625rem;   /* 26px */
+  }
+}
+
+/* ───────── Tokens expostos ao Tailwind ───────── */
 @theme inline {
+  /* cores */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
-  --font-heading: var(--font-bricolage), var(--font-jakarta), sans-serif;
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --color-coral: var(--coral);
-  --color-gold: var(--gold);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
-  --font-serif: "Lora", Georgia, serif;
-  --radius: 0.75rem;
-  --tracking-tighter: calc(var(--tracking-normal) - 0.05em);
-  --tracking-tight: calc(var(--tracking-normal) - 0.025em);
-  --tracking-wide: calc(var(--tracking-normal) + 0.025em);
-  --tracking-wider: calc(var(--tracking-normal) + 0.05em);
-  --tracking-widest: calc(var(--tracking-normal) + 0.1em);
-  --tracking-normal: var(--tracking-normal);
-  --shadow-2xl: var(--shadow-2xl);
-  --shadow-xl: var(--shadow-xl);
-  --shadow-lg: var(--shadow-lg);
-  --shadow-md: var(--shadow-md);
-  --shadow: var(--shadow);
-  --shadow-sm: var(--shadow-sm);
-  --shadow-xs: var(--shadow-xs);
-  --shadow-2xs: var(--shadow-2xs);
-  --spacing: var(--spacing);
-  --letter-spacing: var(--letter-spacing);
-  --shadow-offset-y: var(--shadow-offset-y);
-  --shadow-offset-x: var(--shadow-offset-x);
-  --shadow-spread: var(--shadow-spread);
-  --shadow-blur: var(--shadow-blur);
-  --shadow-opacity: var(--shadow-opacity);
-  --color-shadow-color: var(--shadow-color);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
-  /* Resolved at use-time so `bg-app-radial` follows the active theme. */
-  --background-image-app-radial: var(--app-radial);
-  /* One notch below text-xs, for the mono meta labels the design sets at 10px. */
-  --text-2xs: 0.625rem;
-  --text-2xs--line-height: 1.4;
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-signal: var(--signal);
+  --color-signal-foreground: var(--signal-foreground);
+  --color-signal-soft: var(--signal-soft);
+  --color-overlay: var(--overlay);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* fontes (variáveis criadas pelo next/font em app/layout.tsx) */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-heading: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+
+  /* raios: só sm / md / lg / full. xl–4xl apontam para lg para neutralizar
+     classes herdadas do base-luma (rounded-3xl, rounded-4xl…) */
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-lg);
+  --radius-2xl: var(--r-lg);
+  --radius-3xl: var(--r-lg);
+  --radius-4xl: var(--r-lg);
+
+  /* sombra */
+  --shadow-card: var(--card-shadow);
 }
 
-:root {
-  --app-radial: radial-gradient(120% 75% at 50% 0%, #e2d3fa 0%, #faf7fe 60%);
-  --background: oklch(0.9734 0.0082 301.3573);
-  --foreground: oklch(0.2046 0.0437 299.2856);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2046 0.0437 299.2856);
-  --coral: oklch(0.6802 0.1894 355.28);
-  /* Third accent of the design's trio (purple/coral/gold), used by the
-     marketing bullet dots. Same value in both themes. */
-  --gold: oklch(0.8432 0.1494 86.5446);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2046 0.0437 299.2856);
-  --primary: oklch(0.5413 0.2466 293.009);
-  --primary-foreground: oklch(0.9851 0 0);
-  --secondary: oklch(0.9355 0.0205 298.1831);
-  --secondary-foreground: oklch(0.3388 0.0509 296.2567);
-  --muted: oklch(89.361% 0.03057 298.159);
-  --muted-foreground: oklch(0.4831 0.0345 296.8084);
-  --accent: oklch(0.924 0.0302 298.2662);
-  --accent-foreground: oklch(0.3388 0.0509 296.2567);
-  --destructive: oklch(0.583 0.2387 28.4765);
-  --border: oklch(0.84 0.04822 298.747);
-  --input: oklch(87.49% 0.0294 298.749);
-  --ring: oklch(0.5413 0.2466 293.009);
-  --chart-1: oklch(0.5413 0.2466 293.009);
-  --chart-2: oklch(0.6739 0.1804 355.9731);
-  --chart-3: oklch(0.491 0.2438 292.9301);
-  --chart-4: oklch(0.7499 0.1298 319.8433);
-  --chart-5: oklch(0.5498 0.0312 296.8084);
-  --radius: 0.75rem;
-  --sidebar: oklch(0.9851 0.0069 304.2444);
-  --sidebar-foreground: oklch(0.2046 0.0437 299.2856);
-  --sidebar-primary: oklch(0.5413 0.2466 293.009);
-  --sidebar-primary-foreground: oklch(0.9851 0 0);
-  --sidebar-accent: oklch(0.924 0.0302 298.2662);
-  --sidebar-accent-foreground: oklch(0.3388 0.0509 296.2567);
-  --sidebar-border: oklch(0.9045 0.018 300.043);
-  --sidebar-ring: oklch(0.5413 0.2466 293.009);
-  --destructive-foreground: oklch(0.9851 0 0);
-  --shadow-color: hsl(0 0% 0%);
-  --shadow-opacity: 0.06;
-  --shadow-blur: 5px;
-  --shadow-spread: 1px;
-  --shadow-offset-x: 1px;
-  --shadow-offset-y: 2px;
-  --letter-spacing: 0em;
-  --spacing: 0.25rem;
-  --shadow-2xs: 1px 2px 5px 1px hsl(0 0% 0% / 0.03);
-  --shadow-xs: 1px 2px 5px 1px hsl(0 0% 0% / 0.03);
-  --shadow-sm:
-    1px 2px 5px 1px hsl(0 0% 0% / 0.06), 1px 1px 2px 0px hsl(0 0% 0% / 0.06);
-  --shadow:
-    1px 2px 5px 1px hsl(0 0% 0% / 0.06), 1px 1px 2px 0px hsl(0 0% 0% / 0.06);
-  --shadow-md:
-    1px 2px 5px 1px hsl(0 0% 0% / 0.06), 1px 2px 4px 0px hsl(0 0% 0% / 0.06);
-  --shadow-lg:
-    1px 2px 5px 1px hsl(0 0% 0% / 0.06), 1px 4px 6px 0px hsl(0 0% 0% / 0.06);
-  --shadow-xl:
-    1px 2px 5px 1px hsl(0 0% 0% / 0.06), 1px 8px 10px 0px hsl(0 0% 0% / 0.06);
-  --shadow-2xl: 1px 2px 5px 1px hsl(0 0% 0% / 0.15);
-  --tracking-normal: 0em;
-}
+@theme {
+  /* escala de tipo (sobrescreve/adiciona aos padrões do Tailwind) */
+  --text-2xs: 0.6875rem;          /* 11px: rótulos mono e badges */
+  --text-2xs--line-height: 1;
+  --text-xs: 0.75rem;             /* 12px */
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.875rem;            /* 14px: texto padrão de UI, botões */
+  --text-sm--line-height: 1.45;
+  --text-base: 1rem;              /* 16px */
+  --text-base--line-height: 1.5;
+  --text-lg: 1.125rem;            /* 18px: lead de hero */
+  --text-lg--line-height: 1.55;
+  --text-xl: 1.375rem;            /* 22px: título de card/auth, logo */
+  --text-xl--line-height: 1.3;
+  --text-3xl: 2rem;               /* 32px: título de página */
+  --text-3xl--line-height: 1.1;
+  --text-display-sm: 2.625rem;    /* 42px: hero no mobile */
+  --text-display-sm--line-height: 1.02;
+  --text-display: 4rem;           /* 64px: hero no desktop */
+  --text-display--line-height: 1.02;
+  --text-readout: 7rem;           /* 112px: número da economia */
+  --text-readout--line-height: 0.9;
 
-.dark {
-  --app-radial: radial-gradient(120% 75% at 50% 0%, #241b3a 0%, #15101f 60%);
-  --background: oklch(0.186 0.027 301.4968);
-  --foreground: oklch(0.9554 0.0082 301.3541);
-  --card: oklch(0.2356 0.031 298.3432);
-  --card-foreground: oklch(0.9554 0.0082 301.3541);
-  --coral: oklch(0.6802 0.1894 355.28);
-  --gold: oklch(0.8432 0.1494 86.5446);
-  --popover: oklch(0.2356 0.031 298.3432);
-  --popover-foreground: oklch(0.9554 0.0082 301.3541);
-  --primary: oklch(0.6794 0.1872 293.0703);
-  --primary-foreground: oklch(0.186 0.027 301.4968);
-  --secondary: oklch(0.31 0.0381 299.4683);
-  --secondary-foreground: oklch(0.9554 0.0082 301.3541);
-  --muted: oklch(0.2812 0.0297 298.802);
-  --muted-foreground: oklch(0.7196 0.0292 297.1021);
-  --accent: oklch(0.3389 0.0423 297.485);
-  --accent-foreground: oklch(0.9554 0.0082 301.3541);
-  --destructive: oklch(0.7022 0.1892 22.2279);
-  --border: oklch(0.33 0.032 297.3518);
-  --input: oklch(0.33 0.032 297.3518);
-  --ring: oklch(0.6794 0.1872 293.0703);
-  --chart-1: oklch(0.6794 0.1872 293.0703);
-  --chart-2: oklch(0.6999 0.1697 355.8637);
-  --chart-3: oklch(0.58 0.1999 293.1648);
-  --chart-4: oklch(0.7794 0.1305 319.9368);
-  --chart-5: oklch(0.7196 0.0292 297.1021);
-  --sidebar: oklch(0.2356 0.031 298.3432);
-  --sidebar-foreground: oklch(0.9554 0.0082 301.3541);
-  --sidebar-primary: oklch(0.6794 0.1872 293.0703);
-  --sidebar-primary-foreground: oklch(0.186 0.027 301.4968);
-  --sidebar-accent: oklch(0.3389 0.0423 297.485);
-  --sidebar-accent-foreground: oklch(0.9554 0.0082 301.3541);
-  --sidebar-border: oklch(0.33 0.032 297.3518);
-  --sidebar-ring: oklch(0.6794 0.1872 293.0703);
-  --destructive-foreground: oklch(0.9851 0 0);
-  --shadow-color: hsl(0 0% 0%);
-  --shadow-opacity: 0.06;
-  --shadow-blur: 5px;
-  --shadow-spread: 1px;
-  --shadow-offset-x: 1px;
-  --shadow-offset-y: 2px;
-  --letter-spacing: 0em;
-  --spacing: 0.25rem;
-  --shadow-2xs: 1px 2px 5px 1px hsl(0 0% 0% / 0.03);
-  --shadow-xs: 1px 2px 5px 1px hsl(0 0% 0% / 0.03);
-  --shadow-sm:
-    1px 2px 5px 1px hsl(0 0% 0% / 0.06), 1px 1px 2px 0px hsl(0 0% 0% / 0.06);
-  --shadow:
-    1px 2px 5px 1px hsl(0 0% 0% / 0.06), 1px 1px 2px 0px hsl(0 0% 0% / 0.06);
-  --shadow-md:
-    1px 2px 5px 1px hsl(0 0% 0% / 0.06), 1px 2px 4px 0px hsl(0 0% 0% / 0.06);
-  --shadow-lg:
-    1px 2px 5px 1px hsl(0 0% 0% / 0.06), 1px 4px 6px 0px hsl(0 0% 0% / 0.06);
-  --shadow-xl:
-    1px 2px 5px 1px hsl(0 0% 0% / 0.06), 1px 8px 10px 0px hsl(0 0% 0% / 0.06);
-  --shadow-2xl: 1px 2px 5px 1px hsl(0 0% 0% / 0.15);
+  --leading-tight: 1.02;
+  --leading-snug: 1.35;
+  --leading-normal: 1.55;
+
+  --tracking-display: -0.045em;   /* títulos ≥ 32px */
+  --tracking-tight: -0.015em;     /* UI 14–22px */
+  --tracking-label: 0.06em;       /* rótulos mono em caixa alta */
+
+  /* layout */
+  --container-app: 75rem;         /* 1200px → max-w-app */
+  --spacing-gutter: 2rem;         /* 32px → px-gutter (desktop) */
+  --spacing-section: 6rem;        /* 96px → py-section */
+
+  /* animações */
+  --animate-stripes: stripes 1s linear infinite;
+  --animate-pulse-dot: pulse-dot 1.4s ease-in-out infinite;
+  --animate-squish: squish 0.7s cubic-bezier(0.3, 1.6, 0.5, 1);
+  --animate-caret: caret 1s step-end infinite;
+
+  @keyframes stripes { to { background-position: 17px 0; } }
+  @keyframes pulse-dot { 50% { opacity: 0.3; } }
+  @keyframes squish {
+    30% { transform: scale(1.12, 0.78); }
+    60% { transform: scale(0.96, 1.06); }
+  }
+  @keyframes caret { 50% { opacity: 0; } }
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-    letter-spacing: var(--tracking-normal);
+  /* squircle em tudo; o que é círculo/cápsula volta a ser redondo */
+  @supports (corner-shape: squircle) {
+    *, ::before, ::after { corner-shape: squircle; }
+    .rounded-full { corner-shape: round; }
   }
   html {
-    @apply font-sans;
+    @apply font-sans antialiased;
+  }
+  body {
+    @apply bg-background text-foreground;
   }
 }
 
+@layer utilities {
+  /* listras de "máquina trabalhando" no indicador do Progress */
+  .progress-striped {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent 0 6px,
+      color-mix(in oklab, var(--foreground) 10%, transparent) 6px 12px
+    );
+    background-size: 17px 17px;
+    animation: var(--animate-stripes);
+  }
+  /* fundo pontilhado do Dropzone */
+  .bg-dots {
+    background-image: radial-gradient(
+      color-mix(in oklab, var(--foreground) 9%, transparent) 1px,
+      transparent 1.2px
+    );
+    background-size: 14px 14px;
+    background-position: 7px 7px;
+  }
+}
+
+/* A real utility (not a plain class) so Tailwind sorts it before single-property
+   utilities: `label-mono text-destructive` / `label-mono text-foreground` win. */
+@utility label-mono {
+  @apply font-mono text-2xs font-medium uppercase tracking-label text-muted-foreground;
+}
+
+/* Relevo dos botões default e destructive (referência: botões da Cloudflare).
+   Topo ~20% mais claro → cor base, borda mais escura (~30% no preto, ~12% no vermelho), brilho de 1px no topo,
+   sombra curta embaixo. Hover clareia por filter; pressionado afunda.
+   As sombras vão em --tw-inset-shadow / --tw-shadow para somar com o anel de foco
+   (focus-visible:ring-3) do Button em vez de serem apagadas por ele. */
+@utility btn-raised {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--primary) 82%, white) 0%,
+    var(--primary) 100%
+  );
+  border-color: color-mix(in oklab, var(--primary) 70%, black);
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.25);
+  --tw-inset-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
+  --tw-shadow: 0 1px 2px rgb(0 0 0 / 0.18), 0 2px 6px -2px rgb(0 0 0 / 0.22);
+  box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  transition-property: filter, box-shadow, color, border-color;
+  transition-duration: 150ms;
+  &:hover { filter: brightness(1.12); }
+  &:active {
+    filter: none;
+    --tw-inset-shadow: inset 0 1px 2px rgb(0 0 0 / 0.35);
+    --tw-shadow: 0 0 #0000;
+  }
+}
+
+@utility btn-raised-destructive {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--destructive) 80%, white) 0%,
+    var(--destructive) 100%
+  );
+  border-color: color-mix(in oklab, var(--destructive) 88%, black);
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.18);
+  --tw-inset-shadow: inset 0 1px 0 rgb(255 255 255 / 0.26);
+  --tw-shadow: 0 1px 2px color-mix(in oklab, var(--destructive) 30%, transparent),
+    0 2px 6px -2px color-mix(in oklab, var(--destructive) 45%, transparent);
+  box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  transition-property: filter, box-shadow, color, border-color;
+  transition-duration: 150ms;
+  &:hover { filter: brightness(1.06) saturate(1.05); }
+  &:active {
+    filter: none;
+    --tw-inset-shadow: inset 0 1px 2px rgb(0 0 0 / 0.28);
+    --tw-shadow: 0 0 #0000;
+  }
+}
+
+@utility btn-raised-signal {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--signal) 72%, white) 0%,
+    var(--signal) 100%
+  );
+  border-color: color-mix(in oklab, var(--signal) 84%, black);
+  /* texto escuro sobre amarelo: o relevo do texto é claro, não escuro */
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.4);
+  --tw-inset-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55);
+  --tw-shadow: 0 1px 2px color-mix(in oklab, var(--signal) 45%, black 10%),
+    0 2px 6px -2px color-mix(in oklab, var(--signal) 60%, transparent);
+  box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  transition-property: filter, box-shadow, color, border-color;
+  transition-duration: 150ms;
+  &:hover { filter: brightness(1.04) saturate(1.08); }
+  &:active {
+    filter: none;
+    --tw-inset-shadow: inset 0 1px 2px color-mix(in oklab, var(--signal) 40%, black);
+    --tw-shadow: 0 0 #0000;
+  }
+}
+
+/* No escuro o default fica claro: sem sombra de texto escura e borda um pouco mais suave. */
+.dark .btn-raised { text-shadow: none; border-color: color-mix(in oklab, var(--primary) 78%, black); }
+.dark .btn-raised-destructive { text-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Indeterminate bar (§5.6): the 38%-wide striped indicator slides across the track. */
 @keyframes indeterminate-slide {
-  0% {
-    left: -38%;
-  }
-  100% {
-    left: 104%;
-  }
+  0% { left: -38%; }
+  100% { left: 104%; }
 }
-
 .animate-indeterminate {
   animation: indeterminate-slide 1.25s ease-in-out infinite;
 }

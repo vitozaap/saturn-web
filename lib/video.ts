@@ -1,4 +1,3 @@
-import { Preset } from "@/lib/types"
 import { fileTypeFromStream } from "file-type"
 export type CapturedFrame = {
     bitmap: ImageBitmap
@@ -50,22 +49,7 @@ const ALLOWED = new Set([
     'f4p|video/mp4'
 ])
 
-/**
- * How much visual damage to fake per preset, so the user can see the quality
- * trade-off. Calibrated against the copy in `components/compress/upload/items.ts`:
- * MID promises "sem perda visível" and is the recommended option, so it has to
- * still look good — overdoing it there contradicts the card's own text.
- *
- * This is an illustrative simulation, not the ffmpeg output. The real compressed
- * video does not exist until the worker is done.
- */
-export const PRESET_SIMULATION: Record<Preset, EncodeOptions> = {
-    HIGH: { scale: 1, quality: 0.55, passes: 1 },
-    MID: { scale: 0.72, quality: 0.34, passes: 1 },
-    LOW: { scale: 0.4, quality: 0.18, passes: 2 },
-}
-
-/** The "antes" card: the frame as captured, no simulated damage. */
+/** The result preview: the frame as captured, re-encoded at high quality. */
 export const REFERENCE_ENCODE: EncodeOptions = { scale: 1, quality: OUTPUT_QUALITY, passes: 1 }
 
 type VideoWithFrameCallback = HTMLVideoElement & {

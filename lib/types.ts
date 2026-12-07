@@ -24,6 +24,20 @@ export interface Compression {
     completedAt: string | null
 }
 
+/**
+ * One event of the SSE stream GET /compressor/:id/stream (the API's
+ * CompressionStreamEventDto). The first event is the current state, so it can
+ * be QUEUED; then one per status or progress change, and the stream closes
+ * after COMPLETED or FAILED.
+ */
+export interface CompressionStreamEvent {
+    status: CompressionStatus
+    /** Integer 0–100 while PROCESSING; null until the worker reports one, always null in other statuses. */
+    progress: number | null
+    /** The full compression, only on the final event (COMPLETED/FAILED). Null otherwise. */
+    compression: Compression | null
+}
+
 export interface RequestCompressionInput {
     filename: string
     contentType: string

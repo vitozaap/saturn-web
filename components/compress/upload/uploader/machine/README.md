@@ -15,8 +15,9 @@ não expressa:
 - **Cancelar só existe durante o upload para o S3.** `CANCEL` é uma transição que só
   existe em `uploading`, então um cancelamento ilegal é impossível em vez de ser um bug a
   se proteger.
-- **Duas barras de progresso diferentes.** `uploading` tem porcentagem real; `compressing`
-  é indeterminada. Qual barra renderiza é derivado do estado, não de flags.
+- **Duas barras de progresso diferentes.** `uploading` tem a porcentagem real do XHR;
+  `compressing` tem a porcentagem real do worker (campo `progress` do SSE) e cai para a barra
+  indeterminada enquanto ela não existe (`QUEUED`, ou `PROCESSING` antes do primeiro número).
 - **O retry recomeça do zero**, reaproveitando o arquivo já em contexto.
 - **Todo recurso assíncrono está atrelado a um estado.** Sair de um estado para o ator
   invocado nele, o que aborta o XHR e fecha o `EventSource` sem limpeza manual.
@@ -52,8 +53,11 @@ existe só para cada estado receber os tipos do `setup`.
 | `compressionId` | `string \| null` | `onDone` de `createCompressionLogic` |
 | `uploadUrl` | `string \| null` | `onDone` de `createCompressionLogic` |
 | `uploadedPercent` | `number` | evento `UPLOAD_PROGRESS` |
-| `compression` | `Compression \| null` | evento `STATUS` (payload do SSE) |
+| `streamStatus` | `CompressionStatus \| null` | evento `STATUS` (último status do SSE: `QUEUED`, `PROCESSING`…) |
+| `compressedPercent` | `number \| null` | evento `STATUS` (campo `progress`: inteiro 0–100 ou `null`) |
+| `compression` | `Compression \| null` | evento `STATUS` final (`COMPLETED`), o único que traz a linha inteira |
 | `error` | `string \| null` | todo caminho de erro — em português, pronto para a UI |
+| `failedStep` | `"upload" \| "compression" \| null` | todo caminho de erro — qual etapa a tela de falha marca |
 
 Os tipos vêm de `lib/types.ts`. Não redeclare.
 
@@ -67,10 +71,12 @@ contexto o que alguma tela lê.
 
 ## Eventos
 
-**Da UI** (`send`): `SUBMIT` (`{ file, preset }`), `CANCEL`, `RETRY`, `RESET`, `DOWNLOAD`.
+**Da UI** (`send`): `SUBMIT` (`{ file, preset }`), `CANCEL`, `RETRY`, `RESET`, `DOWNLOAD`,
+`RECONNECT` ("Tentar agora" na tela sem conexão).
 
 **Dos atores filhos** (`sendBack`): `UPLOAD_PROGRESS` (`{ percent }`), `UPLOAD_DONE`,
-`UPLOAD_ERROR` (`{ message }`), `STATUS` (`{ compression }`), `STREAM_ERROR`.
+`UPLOAD_ERROR` (`{ message }`), `STATUS` (`{ status, progress, compression }`, o evento do SSE
+inteiro), `STREAM_ERROR`.
 
 A máquina não distingue as origens — mesma caixa de entrada, mesma tabela de transições.
 Por isso compartilham uma union.
@@ -123,10 +129,11 @@ compressing                                [invoke streamCompressionLogic]
  ├─ initial: streaming
  │   streaming     ─ STREAM_ERROR ─→ reconnecting
  │   reconnecting  ─ STREAM_ERROR (interno)
+ │                 ├─ RECONNECT ─→ compressing (reenter: novo EventSource)
  │                 └─ after 15s ─→ #uploader.error
- ├─ STATUS(COMPLETED)        ─→ completed
- ├─ STATUS(FAILED|EXPIRED)   ─→ error
- └─ STATUS(outros)           ─→ .streaming     (interno ao pai)
+ ├─ STATUS(COMPLETED)        ─→ completed      [storeResult]
+ ├─ STATUS(FAILED|EXPIRED)   ─→ error          [storeStatusError]
+ └─ STATUS(outros)           ─→ .streaming     [storeStreamProgress] (interno ao pai)
 
 downloading                                [invoke downloadLogic]
  ├─ onDone  ─→ completed                   [emit download]
@@ -156,11 +163,18 @@ atores do pai. É o que permite `streaming ⇄ reconnecting` sem derrubar a cone
 como uma única linha `PENDING_UPLOAD`, mas são três telas distintas. Os estados espelham a
 UI, não o enum do banco.
 
-**Por que não existem filhos `queued`/`processing`:** a API filtra `QUEUED` fora do stream
-(`compressor.service.ts`, comentário no `filter`) — o cliente já sabe que está na fila
-porque acabou de chamar o `confirm-upload`. A primeira `STATUS` que chega já é
-`PROCESSING`, então os dois filhos representariam uma fase que o backend não emite e que
-renderiza a mesma tela. O lugar foi dado à saúde da conexão, que muda o que o usuário vê.
+**Por que não existem filhos `queued`/`processing`:** os dois renderizam a mesma tela; só
+mudam o badge ("Na fila" / "Comprimindo") e o número. Isso vem do contexto (`streamStatus`,
+`compressedPercent`), não de estados. O lugar de filho foi dado à saúde da conexão, que muda
+o que o usuário vê.
+
+O contrato do stream (`backend/src/modules/compressor/compression.stream.ts`): cada evento é
+`{ status, progress, compression }`. O primeiro é o estado atual, então **chega `QUEUED`**
+quando o worker ainda não pegou o job. O worker manda `progress: 0` logo depois de pegar o
+job (é isso que vira o status para `PROCESSING`) e sobe até no máximo 99; `100` não existe,
+"pronto" é o `COMPLETED`. `progress` é `null` em qualquer outro status. `compression` só vem
+no evento final; `compression.error` é a mensagem crua do worker (ffmpeg/S3), por isso a UI
+usa as mensagens próprias de `storeStatusError`.
 
 **Por que `RETRY` sempre volta para `creating`:** a API expira linhas `PENDING_UPLOAD` ou
 `FAILED` depois de 5 minutos (`cleanup.service.ts`, cron a cada minuto). O card de erro
@@ -208,9 +222,10 @@ perdendo a garantia que a limpeza dá de graça.
 
 Três armadilhas, todas necessárias:
 
-**`event.data` é sempre string.** Pela especificação do SSE, `data` chega como texto.
-Anotar o handler como `MessageEvent<Compression>` mente para o TypeScript: compila, mas em
-runtime `compression.status` é `undefined` e nenhuma transição dispara.
+**`event.data` é sempre string.** Pela especificação do SSE, `data` chega como texto. O
+handler é `MessageEvent<string>` e faz `JSON.parse` para `CompressionStreamEvent`
+(`lib/types.ts`). Anotar como objeto mente para o TypeScript: compila, mas em runtime
+`status` é `undefined` e nenhuma transição dispara.
 
 **Sem função de limpeza, o `EventSource` vaza.** Ele **não** fecha quando o stream termina
 — pelo [spec](https://html.spec.whatwg.org/multipage/server-sent-events.html), o servidor
@@ -238,9 +253,10 @@ correto — eventos nomeados exigiriam `addEventListener(nome, ...)`.
 | `resetAll` | `entry` de `idle` | volta o contexto ao inicial |
 | `clearRun` | `entry` de `creating` | limpa tudo menos `file` e `preset` |
 | `resetProgress` | `entry` de `uploading` | zera `uploadedPercent` |
-| `storeCompression` | `STATUS` | atribui `compression` |
-| `storeStatusError` | `STATUS(FAILED\|EXPIRED)` | mensagem própria para cada caso |
-| `storeStreamError` | desistência do `reconnecting` | mensagem de conexão perdida |
+| `storeStreamProgress` | `STATUS(QUEUED\|PROCESSING)` | atribui `streamStatus` e `compressedPercent` |
+| `storeResult` | `STATUS(COMPLETED)` | atribui `compression` (a linha do evento final) |
+| `storeStatusError` | `STATUS(FAILED\|EXPIRED)` | mensagem própria para cada caso + `failedStep` |
+| `storeStreamError` | desistência do `reconnecting` | mensagem de conexão perdida + `failedStep` |
 
 `createInitialContext` é a fonte única do contexto em branco: serve ao `createMachine` e ao
 `resetAll`. `createRetryContext` deriva dela preservando só os inputs — assim, campo novo
@@ -299,6 +315,9 @@ máquina **nunca** desistiria.
 - Qualquer `STATUS` devolve para `.streaming` e, ao sair de `reconnecting`, o timer de
   desistência se cancela sozinho (*"Delayed transition timers are canceled when the state
   is exited"*).
+- `RECONNECT` ("Tentar agora") reentra `compressing` com `reenter: true`: o ator invocado
+  para (fecha o `EventSource` velho) e começa de novo. O primeiro evento do stream novo é o
+  estado atual, então nada se perde; o timer de 15s também recomeça.
 - 15s sem nada → `#uploader.error`. O alvo é absoluto porque, de dentro de um filho,
   `"error"` procuraria um irmão dentro de `compressing`.
 
@@ -370,7 +389,6 @@ para `delays: { streamGiveUp: 15000 }` no `setup` e injete um relógio simulado.
 
 - [x] `setup.ts`, `actors.ts`, `actions.ts`, `states.ts`, `index.ts` completos
 - [x] máquina montada e dando boot (`createActor(uploaderMachine).start()` → `"idle"`)
-- [ ] nenhum componente consome a máquina; `uploader/` só contém `machine/`
 - [ ] guardas de validação (`withinSizeLimit`, `isSupportedType`, `hasFile`) — a validação
       hoje vive só no react-hook-form (`../../validation.ts`)
 - [ ] nenhum teste, e nenhum runner instalado no `package.json`
@@ -379,6 +397,11 @@ para `delays: { streamGiveUp: 15000 }` no `setup` e injete um relógio simulado.
 
 - **Stream que não volta.** O `reconnecting` desiste em 15s, mas não há fallback de polling
   via `listCompressions()`. Não assuma que o stream sempre entrega `COMPLETED`.
+- **`COMPLETED` sem `compression`.** Pelo contrato ele sempre vem, mas se vier `null` a tela
+  de resultado mostra o download sem os tamanhos em vez de quebrar.
+- **SSE atrás de proxy.** O stream passa pelo rewrite do Next. Ele só chega aos poucos
+  porque a API manda `Cache-Control: … no-transform` (NestJS `SseStream`); sem isso a
+  compressão gzip do Next segura os eventos até o stream fechar.
 - **`CANCEL` apaga o arquivo.** `resetAll` no `entry` de `idle` limpa `file`, então cancelar
   devolve o usuário ao dropzone vazio. Decisão de produto ainda não confirmada contra o
   design.
