@@ -63,7 +63,7 @@ export const REFERENCE_ENCODE: EncodeOptions = { scale: 1, quality: OUTPUT_QUALI
  */
 export const PRESET_ENCODE: Record<Preset, EncodeOptions> = {
     HIGH: { scale: 1, quality: 0.8, passes: 1 },
-    MID: { scale: 0.85, quality: 0.55, passes: 1 },
+    MID: { scale: 0.9, quality: 0.7, passes: 1 },
     LOW: { scale: 0.6, quality: 0.35, passes: 2 },
 }
 
