@@ -60,10 +60,11 @@ function EmittedEventsBridge() {
 function UploaderScreens() {
     const screen = UploaderContext.useSelector((snapshot) => screenFor(snapshot.value))
     const file = UploaderContext.useSelector((snapshot) => snapshot.context.file)
+    const preset = UploaderContext.useSelector((snapshot) => snapshot.context.preset)
 
     // Owned here, not per screen: `usePosterPair` decodes the video once per
-    // File, during the upload and compression, so the frame is ready on the result.
-    const poster = usePosterPair(file)
+    // File, during the upload and compression, so the frames are ready on the result.
+    const poster = usePosterPair(file, preset)
 
     // Sticky "a swap has happened": the first-load entrance never replays, even
     // when "Comprimir outro" brings the idle screen back.
@@ -88,7 +89,7 @@ function UploaderScreens() {
         sending: <SendingCard />,
         compressing: <CompressingCard />,
         error: <ErrorCard />,
-        result: <ResultCard poster={poster.before} duration={poster.duration} />,
+        result: <ResultCard before={poster.before} after={poster.after} duration={poster.duration} />,
     }[screen]
 
     // Below the card (phones/tablets). On a swap it rises after the card's blocks.
