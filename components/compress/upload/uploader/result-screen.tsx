@@ -3,12 +3,12 @@
 import { Clock, Download, RotateCcw } from "lucide-react"
 
 import { BeforeAfter } from "@/components/compress/before-after"
+import { ComparePreview } from "@/components/compress/compare-preview"
 import { GestureWord } from "@/components/compress/gesture-word"
 import { Stat, StatGrid } from "@/components/compress/stat"
 import { ToolHero } from "@/components/compress/tool-layout"
-import { VideoPreview } from "@/components/compress/video-preview"
 import { Button } from "@/components/ui/button"
-import { formatBytes, formatDuration, sizeDelta } from "@/lib/format"
+import { formatBytes, sizeDelta } from "@/lib/format"
 import { useCountUp } from "@/lib/hooks/use-count-up"
 import { useFileInfo } from "./shared"
 import { UploaderContext } from "./uploader-context"
@@ -68,15 +68,15 @@ function SavingStat({ source, output, lighter }: { source: number; output: numbe
     )
 }
 
-/** Pronto, card content (flush card): preview, sizes, download. */
-export function ResultCard({ poster, duration }: { poster: string | null; duration: number | null }) {
+/** Pronto, card content (flush card): before/after preview, sizes, download. */
+export function ResultCard({ before, after, duration }: { before: string | null; after: string | null; duration: number | null }) {
     const actorRef = UploaderContext.useActorRef()
     const { name, source, output, lighter } = useResult()
     const downloading = UploaderContext.useSelector((snapshot) => snapshot.matches("downloading"))
 
     return (
         <>
-            <VideoPreview poster={poster} duration={formatDuration(duration ?? 0)} alt={`Quadro de ${name}`} />
+            <ComparePreview before={before} after={after} beforeSize={source} afterSize={output} duration={duration} name={name} />
             <div className="flex flex-col gap-6 p-4 md:p-6">
                 {output !== null && (
                     <>
