@@ -32,7 +32,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
         } as React.CSSProperties
       }
       toastOptions={{
-        duration: Infinity,
+        // Long enough to read a title + description; the close button stays for dismissing early.
+        duration: 5000,
         closeButton: true,
         classNames: {
           toast: "!rounded-lg !border !bg-popover !text-sm !text-popover-foreground !shadow-card",

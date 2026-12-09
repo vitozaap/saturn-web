@@ -791,7 +791,7 @@ Card clicável, um por preset da API (`LOW`/`MID`/`HIGH`), em grid de 3 colunas 
 |---|---|
 | Avatar | `size-8 rounded-full` |
 | Skeleton | `rounded-md bg-muted animate-pulse` |
-| Sonner (toast) | `bg-popover border shadow-card rounded-lg text-sm`, sem cor de marca. Erro com ícone `text-destructive` |
+| Sonner (toast) | `bg-popover border shadow-card rounded-lg text-sm`, sem cor de marca. Erro com ícone `text-destructive`. Some sozinho após 5 s (botão de fechar continua) |
 | DropdownMenu | `rounded-md border bg-popover p-1 shadow-card`. Item `rounded-sm px-2 h-8 text-sm hover:bg-accent`, item destrutivo `text-destructive` |
 | Empty | ícone em tile `size-11 rounded-md border bg-background`, título `text-base font-semibold`, descrição muted, botão `default` |
 
