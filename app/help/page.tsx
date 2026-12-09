@@ -16,6 +16,7 @@ export const metadata: Metadata = {
     title: "Como funciona",
     description:
         "Você envia, a gente dá forma: o vídeo sobe para a nuvem, passa pela ferramenta que você escolheu e volta pronto para baixar. Até 500 MB sem conta, disponível por 24h.",
+    alternates: { canonical: "/help" },
 }
 
 /** Long copy from md, the shorter line of the mobile frame below it. */

@@ -14,6 +14,7 @@ export const metadata: Metadata = {
     title: "Formatos",
     description:
         "MP4, MOV, WEBM, MKV e AVI até 500 MB. Hoje o resultado sai no mesmo formato que entrou, só que mais leve. Imagens chegam em breve.",
+    alternates: { canonical: "/formats" },
 }
 
 const FORMATS = [
