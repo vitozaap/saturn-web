@@ -1,4 +1,7 @@
 import { fileTypeFromStream } from "file-type"
+
+import type { Preset } from "@/lib/types"
+
 export type CapturedFrame = {
     bitmap: ImageBitmap
     /** Already normalised to TARGET_WIDTH — not the source video's resolution. */
@@ -51,6 +54,18 @@ const ALLOWED = new Set([
 
 /** The result preview: the frame as captured, re-encoded at high quality. */
 export const REFERENCE_ENCODE: EncodeOptions = { scale: 1, quality: OUTPUT_QUALITY, passes: 1 }
+
+/**
+ * The "after" side of the result's comparison: an approximation of each
+ * preset's loss, not the worker's real output. On a 600px frame JPEG quality
+ * alone barely shows above ~0.6, so MID and LOW also drop resolution, and LOW
+ * compounds two passes so its blocks read as "compressed", not "blurry".
+ */
+export const PRESET_ENCODE: Record<Preset, EncodeOptions> = {
+    HIGH: { scale: 1, quality: 0.8, passes: 1 },
+    MID: { scale: 0.85, quality: 0.55, passes: 1 },
+    LOW: { scale: 0.6, quality: 0.35, passes: 2 },
+}
 
 type VideoWithFrameCallback = HTMLVideoElement & {
     requestVideoFrameCallback?: (callback: () => void) => number
