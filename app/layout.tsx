@@ -8,35 +8,41 @@ import { Header, HeaderFallback } from "@/components/header";
 import { MotionProvider } from "@/components/motion-provider";
 import { Suspense } from "react";
 import { SiteFooter } from "@/components/site-footer";
+import { siteDescription as description, siteName, siteTitle, siteUrl } from "@/lib/site";
 
 const geistSans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 
-const description =
-  "Converta, comprima, recorte e redimensione seus vídeos em um só lugar. Dê outra forma aos seus vídeos.";
-
-const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
-  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-  : "http://localhost:3000";
-
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Proteu — Dê outra forma aos seus vídeos",
-    template: "%s · Proteu",
+    default: siteTitle,
+    template: `%s · ${siteName}`,
   },
   description,
-  applicationName: "Proteu",
+  applicationName: siteName,
+  keywords: [
+    "comprimir vídeo",
+    "compressor de vídeo",
+    "reduzir tamanho de vídeo",
+    "diminuir vídeo",
+    "comprimir mp4",
+    "converter vídeo",
+  ],
+  robots: { index: true, follow: true },
+  // Search Console "HTML tag" verification. Unneeded if the property was
+  // verified via DNS; set GOOGLE_SITE_VERIFICATION to the content="" value.
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
   openGraph: {
     type: "website",
-    siteName: "Proteu",
+    siteName,
     locale: "pt_BR",
-    title: "Proteu — Dê outra forma aos seus vídeos",
+    title: siteTitle,
     description,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Proteu — Dê outra forma aos seus vídeos",
+    title: siteTitle,
     description,
   },
 };

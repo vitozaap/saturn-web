@@ -1,6 +1,10 @@
+import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 
 import { getSession } from "@/lib/sessionServer"
+
+// Sign-in/up and password screens have no search value: keep them out of the index.
+export const metadata: Metadata = { robots: { index: false, follow: true } }
 
 /** AuthStage: the card centered between the rails, no side decoration. */
 export default async function AuthLayout({

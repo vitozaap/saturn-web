@@ -13,7 +13,7 @@ import { formatDelta } from "@/lib/format"
 import { getSession } from "@/lib/sessionServer"
 import { cn } from "@/lib/utils"
 
-export const metadata: Metadata = { title: "Histórico" }
+export const metadata: Metadata = { title: "Histórico", robots: { index: false, follow: false } }
 
 /**
  * The slow part: streams in behind the skeleton once the API answers. The entrance
