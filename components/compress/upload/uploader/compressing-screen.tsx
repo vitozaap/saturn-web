@@ -150,7 +150,7 @@ export function CompressingCard() {
 /** Comprimindo, below the card on phones and tablets. */
 export function CompressingAfter({ className }: { className?: string }) {
     return (
-        <Alert variant="muted" className={cn("lg:hidden", className)}>
+        <Alert variant="muted" className={cn("@4xl:hidden", className)}>
             <Cloud />
             <AlertContent>
                 <AlertTitle>Pode trocar de app</AlertTitle>

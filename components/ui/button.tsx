@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
 
-const buttonVariants = cva(
+const buttonCva = cva(
   "group/button inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md border border-transparent text-sm font-medium tracking-[-0.01em] whitespace-nowrap select-none outline-none transition-[color,background-color,border-color,box-shadow,filter,translate] duration-140 ease-(--ease-out) focus-visible:ring-3 focus-visible:ring-ring/45 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
@@ -33,12 +33,20 @@ const buttonVariants = cva(
   }
 )
 
+/**
+ * Merged with tailwind-merge, so a Link styled as a button gets the variant's
+ * border colour instead of the base `border-transparent` (cva alone keeps both).
+ */
+function buttonVariants(props?: Parameters<typeof buttonCva>[0]) {
+  return cn(buttonCva(props))
+}
+
 function Button({
   className,
   variant = "default",
   size = "default",
   ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+}: ButtonPrimitive.Props & VariantProps<typeof buttonCva>) {
   return (
     <ButtonPrimitive
       data-slot="button"

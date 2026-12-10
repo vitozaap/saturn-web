@@ -35,13 +35,13 @@ export function IdleHero({ enter }: { enter: boolean }) {
             }
             lead="Comprima qualquer vídeo e baixe na hora! Sem perder a qualidade que realmente importa."
         >
-            <ListRows className="mt-12 hidden lg:block">
+            <ListRows className="mt-12 hidden @4xl:block">
                 <ListRow index="01" label="Escolha o vídeo" meta="até 500 MB" />
                 <ListRow index="02" label="Escolha o nível de compressão" meta="low · mid · high" />
                 <ListRow index="03" label="Baixe o resultado" meta="simples assim" />
             </ListRows>
             {!isRegistered && (
-                <p className="mt-5 hidden text-sm leading-normal text-muted-foreground lg:block">
+                <p className="mt-5 hidden text-sm leading-normal text-muted-foreground @4xl:block">
                     Até 500 MB sem conta. <LoginLink /> para mais funcionalidades.
                 </p>
             )}
@@ -58,7 +58,7 @@ export function IdleAfter({ className }: { className?: string }) {
     const { isRegistered } = useIsRegistered()
     if (isRegistered) return null
     return (
-        <p className={cn("px-4 text-center text-sm leading-normal text-muted-foreground lg:hidden", className)}>
+        <p className={cn("px-4 text-center text-sm leading-normal text-muted-foreground @4xl:hidden", className)}>
             Até 500 MB sem conta. <LoginLink /> para mais funcionalidades.
         </p>
     )

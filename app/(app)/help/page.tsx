@@ -100,7 +100,7 @@ export default function Help() {
                         }
                         lead="Sem instalar nada. O vídeo sobe para a nuvem, passa pela ferramenta que você escolheu e volta pronto para baixar."
                     >
-                        <div className="mt-10 hidden gap-10 border-t pt-6 lg:flex">
+                        <div className="mt-10 hidden gap-10 border-t pt-6 @4xl:flex">
                             <Stat className="p-0 md:p-0" label="Sem conta" value="500 MB" caption="por vídeo" />
                             <Stat className="p-0 md:p-0" label="Fica salvo por" value="24 h" caption="depois é apagado" />
                         </div>
@@ -154,7 +154,7 @@ export default function Help() {
                         Comprimir e converter já funcionam. As outras chegam aos poucos, no mesmo lugar e do mesmo jeito: envia, escolhe, baixa.
                     </p>
                 </div>
-                <ul className="mt-7 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+                <ul className="mt-7 grid grid-cols-2 gap-3 md:gap-4 @4xl:grid-cols-4">
                     {TOOLS.map((tool) => (
                         <li key={tool.name}>
                             <ToolCard
@@ -178,7 +178,7 @@ export default function Help() {
 
             <section
                 aria-labelledby="perguntas"
-                className="grid gap-6 border-t px-4 pt-10 pb-12 md:px-gutter md:pt-14 md:pb-[72px] lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-14"
+                className="grid gap-6 border-t px-4 pt-10 pb-12 md:px-gutter md:pt-14 md:pb-[72px] @4xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] @4xl:gap-14"
             >
                 <div>
                     <p className="label-mono">Perguntas</p>

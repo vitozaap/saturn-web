@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 
+import { AuthHeader } from "@/components/auth/auth-header"
 import { getSession } from "@/lib/sessionServer"
 
 // Sign-in/up and password screens have no search value: keep them out of the index.
@@ -17,10 +18,13 @@ export default async function AuthLayout({
         redirect("/history")
     }
     return (
-        <main className="mx-auto flex w-full max-w-app flex-1 justify-center md:border-x">
-            <div className="flex w-full max-w-[480px] items-center px-10 py-24 max-md:items-start max-md:px-4 max-md:py-8">
-                {children}
-            </div>
-        </main>
+        <>
+            <AuthHeader />
+            <main className="mx-auto flex w-full max-w-app flex-1 justify-center md:border-x">
+                <div className="flex w-full max-w-[480px] items-center px-10 py-24 max-md:items-start max-md:px-4 max-md:py-8">
+                    {children}
+                </div>
+            </main>
+        </>
     )
 }

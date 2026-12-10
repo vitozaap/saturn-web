@@ -5,10 +5,6 @@
       "outputs": [".next/**", "!.next/cache/**"],
       "env": ["API_URL"]
     },
-    "lint": {},
-    "test": {},
-    "test:e2e": {
-      "cache": false
-    }
+    "lint": {}
   }
 }

@@ -40,7 +40,6 @@ não expressa:
 | Arquivo | Contém |
 |---|---|
 | `machine.ts` | `createJobMachine`: tipos, atores, ações, guardas e estados |
-| `machine.test.ts` | testes da máquina genérica e da instância da compressão |
 | `components/compress/upload/uploader/machine/index.ts` | `uploaderMachine`, a instância da compressão |
 | `lib/convert/machine.ts` | `converterMachine`, a instância do conversor (sem `CANCEL`) |
 
@@ -368,28 +367,6 @@ que torna `idle`, `RESET` e `RETRY` possíveis.
   específica.
 - Gate de botões com `snapshot.can({ type: "CANCEL" })`, para a regra viver só na máquina.
 - Assine os emitidos com `actor.on("notify", ...)` e `actor.on("download", ...)`.
-
----
-
-## Testes
-
-`npm test` roda `machine.test.ts`. Os atores são registrados por nome no `setup`, nunca
-inline no `invoke`, e é isso que os torna substituíveis:
-
-```ts
-const actor = createActor(
-    uploaderMachine.provide({
-        actors: {
-            createJob: fromPromise(async () => ({ jobId: "abc", uploadUrl: "https://s3.test/put", contentType: "video/mp4" })),
-            // …
-        },
-    }),
-).start()
-```
-
-O teste guarda o `sendBack` dos atores falsos de upload e de stream e faz o papel do XHR e
-do SSE na mão. A desistência do `reconnecting` usa `vi.useFakeTimers()` e avança
-`RECONNECT_WINDOW_MS`, sem esperar 15 segundos reais.
 
 ---
 
