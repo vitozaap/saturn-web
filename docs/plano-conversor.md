@@ -371,7 +371,7 @@ Os cortes do `design-system.md` §3.6 são: base (mobile), `md` em 768 (gutter) 
 
 - **768–1023:** uma coluna, mas larga. Hero e card se empilham como no mobile, com o card limitado a `max-w-[640px]`.
 - **1024–1199:** já em duas colunas, o card tem cerca de 470 px. Quatro FormatOption ficariam com ~105 px cada, apertado para "Pra iMovie e Final Cut.". Por isso **as grades usam container query no card** (`@container` do Tailwind 4), e não o breakpoint da página:
-  - FormatOption: 2 colunas abaixo de `@lg` (512px) e 4 colunas a partir dele.
+  - FormatOption: 2 colunas abaixo de 30rem (480px) e 4 colunas a partir daí. A área interna do card mede ~510px com viewport ≥1200 e ~418px a 1024; o `@lg` (512px) nunca chegaria a 4 colunas.
   - StatGrid: 2 colunas abaixo de 420px e 3 a partir daí.
 - **QA:** 390, 768, 1024, 1280 e 1440. Também 360 (Android pequeno) para conferir os nomes longos (`truncateFilename`) e os metas mono.
 
