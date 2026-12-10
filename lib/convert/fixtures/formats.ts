@@ -1,7 +1,7 @@
 import type { ConversionFormat, MediaFormat } from "@/lib/types"
 
 // Test fixture: exactly what GET /converter/formats returns on the backend's
-// develop (conversion.formats.ts → listSourceFormats). Tests only — the app
+// main (conversion.formats.ts → listSourceFormats). Tests only — the app
 // always fetches the real matrix.
 const VIDEO: MediaFormat[] = ["MP4", "WEBM", "MOV", "MKV", "GIF", "MP3", "M4A", "WAV"]
 const IMAGE: MediaFormat[] = ["JPG", "PNG", "WEBP", "AVIF"]

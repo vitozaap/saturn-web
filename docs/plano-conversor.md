@@ -39,7 +39,7 @@
 - O `feat/frontend-redesign`, o `feat/motion-system` e o `feat/brand-assets` já estão 100% no `develop` (0 commits à frente). Não há conflito com eles.
 - O `develop` local está **2 commits atrás** do `origin/develop`, que já tem o merge #42 (`feat/seo-metadata`).
 - A árvore de trabalho atual tem mudanças soltas: `docs/plano-movimento.md` não está versionado, e `docs/tasks/*` e `docs/superpowers/*` foram apagados sem commit. **Não leve isso para as branches do conversor.**
-- **Regra:** cada fase sai de `git fetch && git switch -c feat/converter-<fase> origin/develop`, com PR contra `develop`.
+- **Regra (fluxo atual, desde 10/12):** cada trabalho sai de `git fetch && git switch -c feat/<nome> origin/main`, com **um** PR direto para `main`; o merge é o release. Não existe mais `develop` (as fases 0–8b ainda passaram por ela).
 - As branches remotas antigas (`feat/forms-redesign`, `feat/otp-verification`, `feat/how-it-works-and-formats-pages`, de jul–set) estão obsoletas. Ignore.
 
 ## 1. Resumo e escopo
@@ -481,7 +481,7 @@ Os cortes do `design-system.md` §3.6 são: base (mobile), `md` em 768 (gutter) 
 
 ## 12. Fases e entregáveis
 
-**Esforço:** P = até 1 dia, M = 2–3 dias, G = 4–5 dias. Cada PR sai de `origin/develop` e entrega **desktop e mobile** da sua parte. A fase 7 é QA transversal e larguras intermediárias, não "fazer o mobile".
+**Esforço:** P = até 1 dia, M = 2–3 dias, G = 4–5 dias. Cada PR sai de `origin/main` (fluxo atual) e entrega **desktop e mobile** da sua parte. A fase 7 é QA transversal e larguras intermediárias, não "fazer o mobile".
 
 | # | Branch / PR | Objetivo | Arquivos principais | Pronto quando | Depende de | Esforço |
 |---|---|---|---|---|---|---|
@@ -558,7 +558,7 @@ O canvas não foi alterado, a pedido. Para ele voltar a ser a fonte de verdade, 
 1. **O backend não está em produção.** O conversor e o histórico estão só no `develop` do backend. O frontend pode ser desenvolvido contra a API local e a de staging, mas **não pode ir para `main`** antes do release do backend.
 2. **A refatoração da máquina (fase 1) mexe na compressão**, que já está no ar, e hoje não há testes. Mitigação: os testes da máquina entram no mesmo PR, mais um checklist manual de 390 e 1440. O PR é só refatoração, sem mudança de comportamento.
 3. **A sidebar** (`IHSy7tz_qC`) não foi decidida. Se for adotada, muda a navegação e possivelmente o `ToolLayout`. Mitigação: a navegação fica só em `nav-items.ts`, o layout só em `ToolLayout`/`AppMain`, e o Conversor não cria um layout próprio.
-4. **Outras sessões e branches.** O `develop` local está atrás do `origin/develop`, e há mudanças soltas na árvore (`docs/plano-movimento.md` sem versão, `docs/tasks/*` apagados). Sempre comece de `origin/develop` e não inclua essas mudanças nos PRs do conversor. Um PR que mexa em `components/compress/*` ou `app/history/*` em paralelo conflita com as fases 1 e 8a, então combine a ordem.
+4. **Outras sessões e branches.** O `develop` local está atrás do `origin/develop`, e há mudanças soltas na árvore (`docs/plano-movimento.md` sem versão, `docs/tasks/*` apagados). Sempre comece de `origin/main` e não inclua essas mudanças nos PRs do conversor. Um PR que mexa em `components/compress/*` ou `app/history/*` em paralelo conflita com as fases 1 e 8a, então combine a ordem.
 5. **Estados sem frame:** grande demais, tipo não suportado, Falhou, Acompanhamento perdido, Enviando do conversor, Pronto de áudio e as páginas `[par]`. Todos seguem modelos da compressão, com copy proposta aqui. Peça frames ao design antes da fase 6 se quiser fidelidade.
 6. **Larguras intermediárias não desenhadas:** cobertas por container queries e QA na fase 7.
 7. **Vídeo mudo com destino de áudio** só falha no worker. A UX depende do mapa de erros (seção 7). Sondar a faixa de áudio no cliente não é confiável.
@@ -570,7 +570,7 @@ O canvas não foi alterado, a pedido. Para ele voltar a ser a fonte de verdade, 
 ### Resumo (10 linhas)
 
 1. **Fases:** 0 base → 1 refatoração compartilhada → 1b componentes → 2 C01 → 3 C02 → **4 C04/C04.1 (G, caminho crítico)** → 5 C05/C06 → 6 erros → 7 QA responsivo e a11y → 8b SEO. O 8a (Histórico misto) corre em paralelo depois da fase 1.
-2. **Base:** branches novas a partir de `origin/develop`. Redesign, movimento e marca já estão no `develop`, sem conflito.
+2. **Base:** branches novas a partir de `origin/main` (o fluxo com `develop` foi abandonado em 10/12). Redesign, movimento e marca já estão no `develop`, sem conflito.
 3. **Backend:** o contrato do conversor e o `GET /history` já existem, mas só no `develop` do backend. **O deploy em produção bloqueia o lançamento.**
 4. **O front não guarda matriz própria:** usa o `GET /converter/formats`.
 5. **As divergências D-1 a D-15 estão decididas:** sem o próprio formato, sem Cancelar, sem áudio como origem, 500 MB para todos, "Ideal" nas duas telas, sem "Comprimir este vídeo", prévia 4:3, aviso de 24h e contraste corrigido.

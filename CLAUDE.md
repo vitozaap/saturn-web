@@ -53,10 +53,11 @@ Code, comments, commits, and CI are written in English. Docs under `docs/` and m
 ## GitHub
 
 - Issues and pull requests are managed on GitHub via the `gh` CLI.
-- Open a PR against `develop`; PRs are reviewed before merge.
+- Open the PR against `main` (see Git workflow); PRs are reviewed before merge.
 - PR titles/descriptions follow Conventional Commits (see below).
 
 ## Git workflow
 
-- Development branches (feature, fix, refactor, chore, etc.) always branch off `develop` — never off `main`.
+- Branch off `main`: `git fetch && git switch -c <type>/<short-name> origin/main` (`feat`, `fix`, `refactor`, `chore`, `docs`…). There is no `develop` branch.
+- When the work is finished, open **one** PR straight to `main`. Merging it is the release: `main` is what deploys (Vercel).
 - Branch names, commit messages, and PR titles/descriptions are written in English, following [Conventional Commits](https://www.conventionalcommits.org/) (e.g. `feat:`, `fix:`, `refactor:`, `chore:`).
