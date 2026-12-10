@@ -7,7 +7,7 @@ import { useTheme } from "next-themes"
 import { History, LogOut, Menu, Moon, Plus, Sun } from "lucide-react"
 
 import { authClient } from "@/lib/auth"
-import { cn } from "@/lib/utils"
+import { cn, touchTarget } from "@/lib/utils"
 import { AUTH_PATHS, INFO_PAGES, isSignedIn, navPages, type NavUser } from "./nav-items"
 import { NavLink } from "./nav-link"
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar"
@@ -67,7 +67,15 @@ export function HeaderActions({ user }: { user: NavUser | undefined }) {
         <div className="ml-auto flex items-center gap-2">
             <ThemeSwitch className="hidden md:inline-flex" />
             {authAction && (
-                <Link href={authAction.href} className={buttonVariants({ variant: "outline", size: "sm" })}>
+                <Link
+                    href={authAction.href}
+                    // 32px button, 44px touch target (plan §9) via the pseudo-element.
+                    className={buttonVariants({
+                        variant: "outline",
+                        size: "sm",
+                        className: touchTarget,
+                    })}
+                >
                     {authAction.label}
                 </Link>
             )}

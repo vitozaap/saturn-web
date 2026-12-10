@@ -109,6 +109,8 @@ describe("Converter (C01 → C02)", () => {
         }
         act(() => stream!({ type: "STATUS", status: "COMPLETED", progress: null, job }))
         expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Agora é GIF.")
+        // The outcome takes focus once (plan §9), so a screen reader hears it.
+        await waitFor(() => expect(screen.getByRole("heading", { level: 1 })).toHaveFocus())
         expect(screen.getByText("Pronto · em 3 s")).toBeInTheDocument()
         expect(screen.getByText("entrevista.gif")).toBeInTheDocument()
         expect(screen.getByRole("button", { name: "Baixar GIF" })).toBeInTheDocument()

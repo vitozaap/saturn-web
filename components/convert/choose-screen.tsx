@@ -13,7 +13,7 @@ import { recommendedTarget } from "@/lib/convert/formats"
 import { formatBytes, formatDuration, resolutionLabel } from "@/lib/format"
 import type { DetectedFile, MediaProbe } from "@/lib/media"
 import type { MediaFormat } from "@/lib/types"
-import { cn } from "@/lib/utils"
+import { cn, touchTarget } from "@/lib/utils"
 
 /** GIF is VIDEO in the matrix (it goes through the video pipeline) but reads as its own thing. */
 function copyFor({ kind, format }: DetectedFile) {
@@ -139,7 +139,7 @@ export function ChooseCard({
                         variant="ghost"
                         size="sm"
                         onClick={onChangeFile}
-                        className="relative after:absolute after:-inset-1.5 after:content-['']"
+                        className={touchTarget}
                     >
                         Trocar
                     </Button>
