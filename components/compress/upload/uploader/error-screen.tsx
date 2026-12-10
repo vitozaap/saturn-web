@@ -4,16 +4,18 @@ import { CircleAlert, Copy, RotateCcw, Upload } from "lucide-react"
 import { toast } from "sonner"
 
 import { CompressionSteps, Step } from "@/components/compress/compression-steps"
-import { FileSummary } from "@/components/compress/file-summary"
-import { ToolHero } from "@/components/compress/tool-layout"
+import { FileSummary } from "@/components/tool/file-summary"
+import { ToolHero } from "@/components/tool/tool-layout"
 import { Alert, AlertContent, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { CardFooterRow, useFileInfo } from "./shared"
+import type { FailedStep } from "@/lib/jobs/machine"
+import { CardFooterRow } from "@/components/tool/card-footer-row"
+import { useFileInfo } from "./shared"
 import { UploaderContext } from "./uploader-context"
 
 /** Where the run stopped: the upload (create, PUT, confirm) or the compression itself. */
-function useFailedStep(): "upload" | "compression" {
+function useFailedStep(): FailedStep {
     return UploaderContext.useSelector((snapshot) => snapshot.context.failedStep ?? "upload")
 }
 
@@ -23,7 +25,7 @@ const COPY = {
         lead: "O vídeo não chegou ao servidor. Confira a conexão e tente de novo.",
         alert: "O envio foi interrompido",
     },
-    compression: {
+    processing: {
         title: "Não deu pra comprimir.",
         lead: "O envio funcionou, mas a compressão parou no caminho. Veja o motivo e tente de novo.",
         alert: "A compressão não terminou",
@@ -43,7 +45,7 @@ export function ErrorCard() {
     const { name, sizeLabel, meta, preset, compressionId } = useFileInfo()
     const error = UploaderContext.useSelector((snapshot) => snapshot.context.error)
     const step = useFailedStep()
-    const lastPercent = UploaderContext.useSelector((snapshot) => snapshot.context.compressedPercent)
+    const lastPercent = UploaderContext.useSelector((snapshot) => snapshot.context.progress)
     const copy = COPY[step]
 
     async function copyId() {

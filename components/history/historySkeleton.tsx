@@ -1,4 +1,4 @@
-import { StatGrid } from "../compress/stat"
+import { StatGrid } from "@/components/tool/stat"
 import { Card } from "../ui/card"
 import { Skeleton } from "../ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table"

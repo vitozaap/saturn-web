@@ -22,23 +22,23 @@ A fonte de verdade visual é o [`docs/design-system.md`](docs/design-system.md).
 - **Visual:** monocromático (chapa de zinco e tinta preta), um único amarelo `signal` para o momento da transformação, Geist + Geist Mono, cantos squircle.
 - **Temas:** claro e escuro saem dos mesmos tokens em `app/globals.css`. Componente não usa cor literal.
 - **Logo "Gota":** a palavra `proteu` com o "o" desenhado como uma gota, em [`components/logo.tsx`](components/logo.tsx). Favicon, ícones, OG e manifest estão em `app/` e `public/icons/`; o kit de marca está em [`docs/brand/`](docs/brand).
-- **Componentes:** os primitivos shadcn (sobre Base UI) ficam em `components/ui/`. As peças de produto (ToolLayout, Dropzone, Readout, CompressionSteps, Stat…) ficam em `components/compress/` e são reutilizadas entre as telas.
+- **Componentes:** os primitivos shadcn (sobre Base UI) ficam em `components/ui/`. As peças compartilhadas entre ferramentas (ToolLayout, ScreenSwap, Dropzone, Readout, Stat…) ficam em `components/tool/`; as da compressão (CompressionSteps, prévia antes/depois…) em `components/compress/`.
 
 ## O fluxo de compressão
 
-O coração do app é uma **máquina de estados XState v5**. Ela tem README próprio, que detalha cada decisão: [`components/compress/upload/uploader/machine/`](components/compress/upload/uploader/machine/README.md).
+O coração do app é uma **máquina de estados XState v5**. Ela tem README próprio, que detalha cada decisão: [`lib/jobs/`](lib/jobs/README.md), compartilhada pela compressão e pelo conversor.
 
 ```mermaid
 stateDiagram-v2
     [*] --> idle
-    idle --> creating: SUBMIT (file + preset)
+    idle --> creating: SUBMIT (file + params)
     creating --> uploading: presigned URL
     uploading --> confirming: PUT direto no S3 (XHR, % real)
     uploading --> idle: CANCEL
-    confirming --> compressing: QUEUED
-    compressing --> completed: SSE COMPLETED
-    compressing --> error: FAILED / EXPIRED / stream não voltou
-    compressing --> compressing: RECONNECT ("Tentar agora")
+    confirming --> processing: QUEUED
+    processing --> completed: SSE COMPLETED
+    processing --> error: FAILED / EXPIRED / stream não voltou
+    processing --> processing: RECONNECT ("Tentar agora")
     completed --> downloading: DOWNLOAD
     downloading --> completed: presigned URL → navegador baixa
     error --> creating: RETRY (reusa o arquivo)
@@ -46,7 +46,7 @@ stateDiagram-v2
 
 **Por que uma máquina e não `isLoading`:** o fluxo tem regras que booleanos não expressam.
 
-- Cancelar só existe durante o upload, porque a transição `CANCEL` só existe em `uploading`.
+- Cancelar só existe durante o upload da compressão, porque a transição `CANCEL` só existe em `uploading` (e o conversor a desliga).
 - As duas barras são reais (o upload pelo XHR, a compressão pelo worker) e têm fallback indeterminado.
 - Todo recurso assíncrono (XHR, `EventSource`) morre sozinho quando a máquina sai do estado que o invocou, sem limpeza manual.
 

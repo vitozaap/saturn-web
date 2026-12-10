@@ -208,7 +208,7 @@ O padrão do `uploader.tsx` mantém `ToolLayout` e `Card` montados e usa `Animat
 
 ### 6.2 Matriz de formatos
 
-- **Fonte única:** o `GET /converter/formats`, buscado no `page.tsx` (servidor) com revalidação diária e passado como prop. O client nunca tem a matriz fixa no código. Se a API falhar no build, o build falha. Não há cópia local.
+- **Fonte única:** o `GET /converter/formats`, buscado no `page.tsx` (servidor) com revalidação diária e passado como prop. O client nunca tem a matriz fixa no código. Não há cópia local. O `next build` tenta pré-renderizar `/converter` e executa esse `fetch` antes de cair para dinâmico (o layout raiz lê a sessão): **o build precisa de um `API_URL` no ar**, e falha se a API estiver fora. Em runtime, a matriz fica no cache do `fetch` por 1 dia.
 - **Helpers em `lib/convert/formats.ts`:**
   - `targetsFor(source)`
   - `groupTargets(targets)` monta as famílias: **Vídeo** (MP4, WEBM, MOV, MKV), **Animação e áudio** (GIF, MP3, M4A, WAV) e **Imagem** (JPG, PNG, WEBP, AVIF).
@@ -250,7 +250,11 @@ O padrão do `uploader.tsx` mantém `ToolLayout` e `Card` montados e usa `Animat
 - **Vídeo para vídeo:** fator por destino sobre o tamanho de origem, calibrado.
 - **Imagem:** fator por par.
 
-Para calibrar, rode um conjunto de amostras pelo worker local e confira contra os números do C02 (MOV de 812 MB com 18:42 dá MP4 ≈ 420, WEBM ≈ 260, MKV ≈ 790, GIF ≈ 9, MP3 ≈ 17, M4A ≈ 14, WAV ≈ 190 MB). Se a margem de erro for grande demais, peça uma estimativa ao backend (P-16).
+Implementado em `lib/convert/estimate.ts` a partir das receitas **atuais** do worker (`worker/src/jobs/convert/recipes.ts`), que diferem do item 3 da seção 0: o áudio que acompanha o H.264 é AAC a 160k, e o WEBM é VP9 CRF 33 `realtime` com Opus a 128k. O áudio é aritmética e sai quase exato; vídeo e imagem dependem do conteúdo.
+
+Os números do C02 no canvas (MOV de 812 MB com 18:42 → MP4 ≈ 420, MP3 ≈ 17 MB…) **não saem das receitas**: um MP3 de ~190 kbps com 18:42 tem ~26 MB. Por isso os testes fixam a aritmética das receitas, e não esses números.
+
+**Calibração pendente:** rode amostras reais (vídeos de celular, gravações de tela, fotos HEIC e PNG) pelo worker local e ajuste as constantes de `estimate.ts`. Se a margem de erro passar de ~30%, peça uma estimativa ao backend (P-16).
 
 ### 6.4 Opções avançadas
 
@@ -296,10 +300,7 @@ options?: { maxHeight?: 2160 | 1440 | 1080 | 720 | 480, quality?: "high" | "medi
   - O botão diz "Baixar {targetFormat}" e mostra "Gerando o link…" enquanto espera.
   - Se falhar, sai um `toast.error`.
 - **"Converter outro":** `RESET` volta ao C01.
-- **"Comprimir este vídeo"** (C06, só com saída de vídeo): **aparece no desktop e no mobile** (D-8).
-  - No desktop fica no hero ("Também dá pra · Comprimir este vídeo"). No mobile fica abaixo dos dois botões, como botão `outline` em largura total.
-  - **O que ele faz ainda depende de decisão** (P-8). Recomendação: um endpoint no backend que cria a compressão a partir da saída da conversão, sem novo upload.
-  - **Fallback do v1**, se o endpoint não existir no lançamento: levar o usuário para `/` com o `File` original num store em memória (`lib/handoff.ts`), já pronto para comprimir. A limitação fica no texto: comprime o arquivo original, não o convertido.
+- **"Comprimir este vídeo": removido** (D-8, decidido em 10/12). O C06 não oferece a ponte para a compressão, nem no desktop nem no mobile.
 
 ### 6.6 Pronto: imagem (C05) × vídeo (C06)
 
@@ -310,7 +311,6 @@ options?: { maxHeight?: 2160 | 1440 | 1080 | 720 | 480, quality?: "high" | "medi
 | Linha 1 | "Dimensões: 4032×3024 · igual ao original" | "Resolução: 1920×1080 · igual ao original" | `naturalWidth` ou `videoWidth` da saída comparado com a sondagem da origem. **Ainda não existe no backend** (P-6) |
 | Linha 2 | "Qualidade: JPG · alta" (**sem** "data e local mantidos", D-10) | "Vídeo e áudio: H.264 · AAC 192 kbps" | Mapa estático por destino, espelhando `worker/.../recipes.ts` |
 | Eyebrow | "Pronto · em 3 s" | "Pronto · em 1 min 12 s" | `completedAt − createdAt` (P-18) |
-| Extra | — | "Comprimir este vídeo", no desktop e no mobile (D-8; o comportamento depende de P-8) | — |
 | Retenção | **nota muted "Disponível por 24h"** com ícone `Clock`, abaixo dos botões, como na compressão (D-15) | idem | regra do cleanup |
 
 **Saída de áudio** (MP3, M4A e WAV extraídos de vídeo) **não tem frame.** Proposta: uma variante do C06 sem vídeo, com um `<audio controls>`, os Stats e a linha "Áudio: MP3 · ~190 kbps" (P-15).
@@ -335,7 +335,6 @@ options?: { maxHeight?: 2160 | 1440 | 1080 | 720 | 480, quality?: "high" | "medi
 | `options` no `POST /converter` | ver 6.4 | ❌ P-2 |
 | Metadados da saída | `width`, `height`, `durationSeconds`, `videoCodec`, `audioCodec` na resposta | ❌ P-6 |
 | Limite de 500 MB também no servidor | validar no `confirm-upload` (o limite é igual para todos, D-4) | ❌ recomendado (defesa; hoje só o cliente valida) |
-| Comprimir a saída de uma conversão | `POST /compressor/from-conversion { conversionId }` | ❌ P-8 |
 | `GET /converter/:id` | recuperar o estado depois de recarregar a página | ❌ opcional |
 | Estimativa de tamanho | `GET /converter/estimate` | ❌ opcional (P-16) |
 
@@ -364,14 +363,14 @@ Os cortes do `design-system.md` §3.6 são: base (mobile), `md` em 768 (gutter) 
 | C02 | FormatOption em **4 colunas**, com a tag "Ideal" (D-11). Alert muted "Na dúvida, escolha MP4" na coluna esquerda. CTA dentro do card | FormatOption em **2 colunas** com a tag "Ideal". **Sem** o texto e sem o Alert muted. CTA **fora do card**, em largura total. Sem "Opções avançadas" no v1 |
 | C04 | Alert "Pode trocar de aba" na coluna esquerda. Card com Readout, 3 ListRows (arquivo, destino, tamanho previsto) e rodapé só com o ID (sem "Cancelar", D-2) | **Card primeiro**: Readout e 2 ListRows (sem a linha do arquivo), sem "Cancelar". **Depois** o Alert "Pode sair do app" |
 | C04.1 | Alert **dentro** do card, no topo | Alert **antes** do card |
-| C05/C06 | Stat em **3 colunas**. Botões lado a lado (`grid 1fr auto`). "Comprimir este vídeo" no hero (C06). Nota "Disponível por 24h". Prévia 4:3 na imagem | Stat em **2 colunas** (a "Diferença" vira o meta do "Novo": "2,7 MB a menos"). Botões **empilhados**. "Comprimir este vídeo" em `outline` largura total abaixo deles (D-8). Nota "Disponível por 24h". Prévia 4:3 na imagem e 16:9 no vídeo. Meta das ListRows encurtado ("JPG · ALTA", "H.264 · AAC") |
+| C05/C06 | Stat em **3 colunas**. Botões lado a lado (`grid 1fr auto`). Nota "Disponível por 24h". Prévia 4:3 na imagem | Stat em **2 colunas** (a "Diferença" vira o meta do "Novo": "2,7 MB a menos"). Botões **empilhados**. Nota "Disponível por 24h". Prévia 4:3 na imagem e 16:9 no vídeo. Meta das ListRows encurtado ("JPG · ALTA", "H.264 · AAC") |
 | Todas | Header e SiteFooter do app | **O rodapé fica** (D-13), mesmo sem aparecer nos frames mobile. O gutter continua `px-4`, como no resto do app |
 
 **Larguras intermediárias** (o canvas não desenha):
 
 - **768–1023:** uma coluna, mas larga. Hero e card se empilham como no mobile, com o card limitado a `max-w-[640px]`.
 - **1024–1199:** já em duas colunas, o card tem cerca de 470 px. Quatro FormatOption ficariam com ~105 px cada, apertado para "Pra iMovie e Final Cut.". Por isso **as grades usam container query no card** (`@container` do Tailwind 4), e não o breakpoint da página:
-  - FormatOption: 2 colunas abaixo de `@lg` (512px) e 4 colunas a partir dele.
+  - FormatOption: 2 colunas abaixo de 30rem (480px) e 4 colunas a partir daí. A área interna do card mede ~510px com viewport ≥1200 e ~418px a 1024; o `@lg` (512px) nunca chegaria a 4 colunas.
   - StatGrid: 2 colunas abaixo de 420px e 3 a partir daí.
 - **QA:** 390, 768, 1024, 1280 e 1440. Também 360 (Android pequeno) para conferir os nomes longos (`truncateFilename`) e os metas mono.
 
@@ -429,7 +428,7 @@ Os cortes do `design-system.md` §3.6 são: base (mobile), `md` em 768 (gutter) 
 - `converter_started`, `converter_upload_done { ms }`
 - `converter_connection_lost { phase }`, `converter_connection_restored { downtimeS, via: auto|manual }`
 - `converter_completed { source, target, ratio, ms }`, `converter_failed { reason }`
-- `converter_downloaded`, `converter_handoff_compress`
+- `converter_downloaded`
 
 ## 11. Testes
 
@@ -492,7 +491,7 @@ Os cortes do `design-system.md` §3.6 são: base (mobile), `md` em 768 (gutter) 
 | 2 | `feat/converter-start` | C01, Dropzone, detecção e recusas básicas | `app/converter/page.tsx` (noindex), `components/convert/converter.tsx`, `lib/media.ts`, `rejection.ts` generalizado | Soltar um arquivo detecta o tipo; grande demais e tipo não suportado aparecem no C01; os atalhos "Mais usadas" ficam inertes ou apontam para `/converter` até a fase 8b | 1b | M |
 | 3 | `feat/converter-choose-format` | C02, matriz, estimativa e "Trocar" | `components/convert/choose-format.tsx`, `lib/convert/estimate.ts` | Só aparecem formatos válidos; a pré-seleção e o "Ideal" funcionam; estimativas com "≈"; teclado ok; advanced **oculto** | 2 | M |
 | 4 | `feat/converter-progress` | C04 (Enviando e Convertendo) e C04.1, mais a reconexão compartilhada e o contraste do `stale` | `components/convert/converting-screen.tsx`, `lib/jobs/machine.ts` (regra online/offline, evento `online`), `components/tool/readout.tsx` (D-12), Playwright | Upload com % real, SSE com % e indeterminado, **sem botão Cancelar**, e2e de queda e volta ok; a compressão ganha a mesma reconexão e o mesmo contraste | 3 | **G** |
-| 5 | `feat/converter-result` | C05/C06, download, prévias, "Converter outro", "Comprimir este vídeo" (desktop e mobile), nota de 24h e lançamento interno | `components/convert/result-screen.tsx`, `result-preview.tsx`, `lib/handoff.ts` (se P-8 ficar no fallback), `nav-items.ts` (item Converter), `app/help`, `app/formats` | e2e feliz de imagem e de vídeo; "Baixar X" funciona; prévia de imagem 4:3; "Disponível por 24h" visível; variante de áudio; nav visível | 4 (e P-8 para o comportamento do "Comprimir este vídeo") | M |
+| 5 | `feat/converter-result` | C05/C06, download, prévias, "Converter outro", nota de 24h e lançamento interno | `components/convert/result-screen.tsx`, `result-preview.tsx`, `nav-items.ts` (item Converter), `app/help`, `app/formats` | e2e feliz de imagem e de vídeo; "Baixar X" funciona; prévia de imagem 4:3; "Disponível por 24h" visível; variante de áudio; nav visível | 4 | M |
 | 6 | `feat/converter-errors` | C03 e estados de erro (Falhou, Expirou, Acompanhamento perdido, ilegível, mapa de `error`) | `components/convert/error-screen.tsx`, `multiple-files.tsx`, `lib/convert/errors.ts` | Todas as linhas da seção 7 têm copy e teste | 5 | P |
 | 7 | `fix/converter-responsive-qa` | QA em 360/390/768/1024/1280/1440, container queries, ordem dos blocos no mobile e a11y (`aria-live`, foco, alvos de toque, contraste do `stale`) | telas do `components/convert/*` | Capturas aprovadas contra os frames e auditoria de a11y sem pendências críticas | 6 | M |
 | 8a | `feat/history-conversions` | Histórico misto: `GET /history`, abas Todos/Compressões/Conversões, `FileRow`/`FileCard` com `tool` e `media`, ações de conversão (baixar e excluir via `/converter`), botão "Novo arquivo" | `app/history/*`, `components/history/*`, `lib/api.server.ts` | Lista paginada mista conforme `k0AdW3hwCA`; excluir conversão dá 409 tratado; "Expirado" ok | 0 e 1 (pode correr em paralelo a 2–7) | **G** |
@@ -514,7 +513,7 @@ Os cortes do `design-system.md` §3.6 são: base (mobile), `md` em 768 (gutter) 
 | D-5 | O MKV diz "Guarda faixas e legendas" e o worker descarta legendas | **Remover "e legendas"**: "Guarda faixas." | 6.2 |
 | D-6 | Os frames C04.1 animam todos os blocos; o guia diz "só o que mudou" | **Ok**: anima só o Alert e a mudança de tom | 5 |
 | D-7 | Prévia de imagem 16:9 no desktop e 4:3 no mobile | **Ok**: 4:3 nos dois | 6.6, 8 |
-| D-8 | "Comprimir este vídeo" falta no C05 vídeo mobile | **Adicionar no mobile** | 6.5, 8 |
+| D-8 | "Comprimir este vídeo" falta no C05 vídeo mobile | **Remover a opção** do C06 desktop também (10/12): sem ponte para a compressão | 6.5, 8 |
 | D-9 | O guia permite amarelo na "Diferença"; o canvas não usa | **Segue o canvas**: "Diferença" neutra | 4 |
 | D-10 | O C05 promete "data e local mantidos" e o worker não garante | **Remover** | 6.6 |
 | D-11 | "Ideal" só no C02 mobile | **Colocar no desktop** também | 6.2, 8 |
@@ -536,7 +535,7 @@ O canvas não foi alterado, a pedido. Para ele voltar a ser a fonte de verdade, 
 2. **C04 e C04.1 desktop e mobile** (`lDBbBqjsL0`, `iZPXx7KZBz`, `YMcU-Je4W3`, `9IQH1TU1BI`): tirar o botão "Cancelar" (D-2).
 3. **C01 e C03 desktop e mobile** (`uIA9v6LOVi`, `qCZX9Wnrp6`, `xk6lgHPTa7`, `52-CCwVuD4`): tirar o áudio como origem no texto, no eyebrow e no Dropzone (D-3).
 4. **C05 imagem desktop** (`_18H2pBFSK`): prévia em 4:3 (D-7). Tirar "data e local mantidos" do C05 desktop e do mobile (`yiBULKYbab`) (D-10).
-5. **C05 vídeo mobile** (`rh1FjX9eTa`): adicionar "Comprimir este vídeo" (D-8).
+5. **C06 desktop** (`KwkDsVcFL7`): tirar "Comprimir este vídeo" do hero (D-8).
 6. **C05 e C06, todos:** adicionar a nota "Disponível por 24h" (D-15).
 7. **Componente `Readout`** (`c7wicjikcm`): no `stale`, número em `--color-muted-foreground` (D-12).
 8. **Frames da compressão** `02` (`3gsKPxziAD`), `05` (`X-Hbdwo8tI`) e `08` (`W7yCf8wg2l`), com seus equivalentes mobile: tirar "GRÁTIS · RÁPIDO · SEM MARCA D'ÁGUA", "Espremendo" e "espremer" (D-14).
@@ -547,7 +546,6 @@ O canvas não foi alterado, a pedido. Para ele voltar a ser a fonte de verdade, 
 |---|---|---|
 | P-2 | Opções avançadas (resolução, qualidade, áudio) entram no v1? | **Não.** Esconder o botão e definir com o backend o contrato da seção 6.4 |
 | P-6 | Metadados no Pronto (dimensões, codecs) | Derivar dimensões e duração no cliente e usar um mapa de codecs por destino. **Pedir ao backend** `width`, `height`, `durationSeconds`, `videoCodec` e `audioCodec` |
-| P-8 | "Comprimir este vídeo" comprime o quê? | A **saída** da conversão, por um endpoint no backend (`/compressor/from-conversion`). Até ele existir, o fallback repassa o arquivo original (6.5) |
 | P-13 | Ferramenta de analytics | Vercel Web Analytics com eventos custom (o deploy já é na Vercel). Alternativa: PostHog, que o Doop já integra |
 | P-14 | Copy dos destinos de imagem e um frame "C02 imagem" | Aprovar a proposta da seção 6.2 e pedir o frame ao design |
 | P-15 | Pronto de **áudio** (MP3, M4A, WAV) e recuperar o estado depois de recarregar | Áudio: variante do C06 com `<audio>`, pedindo um frame. Recarregar: fora do v1; quem tem conta vê no Histórico |
@@ -565,7 +563,7 @@ O canvas não foi alterado, a pedido. Para ele voltar a ser a fonte de verdade, 
 6. **Larguras intermediárias não desenhadas:** cobertas por container queries e QA na fase 7.
 7. **Vídeo mudo com destino de áudio** só falha no worker. A UX depende do mapa de erros (seção 7). Sondar a faixa de áudio no cliente não é confiável.
 8. **Prévia pela URL de download:** cada entrada no Pronto pede uma URL assinada e baixa a saída (um vídeo pode ter centenas de MB). Use `preload="metadata"` no vídeo e só carregue o arquivo inteiro no play.
-9. **Matriz no build:** se o `GET /converter/formats` estiver fora do ar no build, o build falha. É aceitável, porque a matriz não deve divergir do backend. Documente isso no README do módulo.
+9. **Matriz da API:** se o `GET /converter/formats` estiver fora do ar, o **build** falha, e em runtime a página falha quando o cache de 1 dia expirar. É aceitável, porque a matriz não deve divergir do backend. O `API_URL` do CI da Vercel precisa apontar para `https://api.proteu.pro` (em 10/12 ainda apontava para o antigo `api.squish.digital`, fora do ar, e o build dos PRs #47–#51 quebrou).
 
 ---
 
@@ -575,8 +573,8 @@ O canvas não foi alterado, a pedido. Para ele voltar a ser a fonte de verdade, 
 2. **Base:** branches novas a partir de `origin/develop`. Redesign, movimento e marca já estão no `develop`, sem conflito.
 3. **Backend:** o contrato do conversor e o `GET /history` já existem, mas só no `develop` do backend. **O deploy em produção bloqueia o lançamento.**
 4. **O front não guarda matriz própria:** usa o `GET /converter/formats`.
-5. **As divergências D-1 a D-15 estão decididas:** sem o próprio formato, sem Cancelar, sem áudio como origem, 500 MB para todos, "Ideal" e "Comprimir este vídeo" nas duas telas, prévia 4:3, aviso de 24h e contraste corrigido.
-6. **Ainda para decidir:** o que o "Comprimir este vídeo" comprime (P-8; até lá, fallback com o arquivo original), opções avançadas (P-2: recomendo esconder) e os campos de metadados no backend (P-6).
+5. **As divergências D-1 a D-15 estão decididas:** sem o próprio formato, sem Cancelar, sem áudio como origem, 500 MB para todos, "Ideal" nas duas telas, sem "Comprimir este vídeo", prévia 4:3, aviso de 24h e contraste corrigido.
+6. **Ainda para decidir:** opções avançadas (P-2: recomendo esconder) e os campos de metadados no backend (P-6).
 7. **Canvas:** continua só leitura. O checklist da seção 13 lista as 8 correções que ele precisa.
 8. **Ainda com o design:** frames para os estados sem tela (Falhou, Pronto de áudio, C02 imagem, páginas `[par]`).
 9. **Analytics:** escolher a ferramenta (P-13). Os eventos de funil já estão definidos.

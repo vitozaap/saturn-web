@@ -1,8 +1,10 @@
+import { MAX_UPLOAD_SIZE, MAX_UPLOAD_SIZE_LABEL } from "@/lib/media";
 import { validateMedia } from "@/lib/video";
 import z from "zod";
 
-export const MAX_SIZE = 524_288_000 // 500 MB
-export const MAX_SIZE_LABEL = "500 MB"
+// One limit for every tool and every user (D-4).
+export const MAX_SIZE = MAX_UPLOAD_SIZE
+export const MAX_SIZE_LABEL = MAX_UPLOAD_SIZE_LABEL
 
 /** `accept` map for react-dropzone — the extensions the API's ffmpeg accepts. */
 export const ACCEPTED_TYPES = {
