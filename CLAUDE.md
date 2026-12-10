@@ -20,6 +20,7 @@ Proteu is a media toolkit: everything you do with a video (convert, compress, cr
 
 - Reference screens: Doop canvas `hLcPE-LTNr` (pages "Proteu — Desktop", "Proteu — Mobile", "Proteu — Escuro", "Proteu — Marca & Social"). Frame IDs are listed in the doc.
 - Look: monochrome zinc/ink, one yellow `signal` accent, Geist + Geist Mono, squircle corners, light and dark from the same tokens.
+- App frame: the S4 inset sidebar (`components/app-shell/`, design-system §6.1) wraps the app screens in the `app/(app)/` route group; below `lg` it opens as a right-side drawer from the mobile header. Sign-in screens (`app/(auth)/`) only get `AuthHeader`. There is no site header or footer. Page columns split on `AppMain`'s container width (`@4xl:`), not the viewport.
 - Logo "Gota": the `Logo`/`LogoMark` code is in section 1 of the doc and replaces `components/logo.tsx` and `public/logo/*.svg` (old Squish marks).
 - Brand files already wired: `app/favicon.ico`, `app/icon.svg`, `app/apple-icon.png`, `app/opengraph-image.png`, `app/twitter-image.png`, `app/manifest.ts`, `public/icons/`. Brand kit for social in `docs/brand/`.
 - Compressing screen: "Enviando" shows the real upload %; "Comprimindo" shows the **real compression %** from the SSE `progress` field (yellow striped bar + big mono number), and falls back to the indeterminate bar while `progress` is `null`. Cancel only during upload.

@@ -535,10 +535,10 @@ Mude também `metadata.title` para `"Proteu"` e `lang` para `"pt-BR"`.
 ### 3.6 Espaçamento e layout
 
 - Unidade base: 4px (escala padrão do Tailwind).
-- **Container:** `mx-auto w-full max-w-app`. No desktop, o `<main>` tem trilhos verticais finos: `md:border-x`.
+- **Container:** `mx-auto w-full max-w-app` (`AppMain`), dentro do card da página. Sem trilhos verticais: o card já enquadra.
 - **Gutter:** `px-4` no mobile, `md:px-gutter` (32px) no desktop.
-- **Cabeçalho:** `h-16 border-b`, conteúdo dentro do container.
-- **Breakpoint:** o design tem duas larguras, 390px (mobile) e 1440px (desktop). Use `md:` (768px) como corte. O layout de duas colunas entra em `lg:` (1024px).
+- **Moldura do app:** a sidebar do app (seção 6.1). As telas de acesso têm só uma barra com a logo (`AuthHeader`).
+- **Breakpoints:** o design tem duas larguras, 390px (mobile) e 1440px (desktop). Tipo e gutter cortam em `md:` (768px). A sidebar fixa entra em `lg:` (1024px). O layout de duas colunas das telas **não usa a tela**: `AppMain` é um container (`@container`) e as colunas entram em `@4xl:` (896px de largura útil), porque a sidebar come 256px. Em 1440 a página tem 1174px (duas colunas); em 1024 tem 758px (uma coluna); com a sidebar recolhida em 1024, 1004px (duas).
 - **Ritmo vertical do hero:** eyebrow → `mt-[22px]` título → `mt-[22px]` lead → `mt-12` lista/alerta.
 - **Card:** padding `p-6` (padrão), `p-8` (auth), `p-0` (mídia/tabela). Separadores internos com `border-t` + `pt-[18px]`.
 
@@ -620,7 +620,7 @@ const buttonVariants = cva(
 |---|---|
 | `default` | a ação principal da tela ("Escolher arquivo", "Entrar", "Tentar de novo") |
 | `signal` | **só** "Baixar vídeo" |
-| `outline` | ação secundária ao lado da principal ("Comprimir outro", "Cancelar", "Entrar" no header, "Continuar com Google") |
+| `outline` | ação secundária ao lado da principal ("Comprimir outro", "Cancelar", "Entrar" no cabeçalho mobile, "Criar conta" na sidebar, "Continuar com Google") |
 | `secondary` | ação neutra de baixa ênfase |
 | `ghost` | ícones em linhas de tabela, "Copiar ID" |
 | `destructive` | confirmar algo irreversível ("Sim, cancelar", "Excluir") |
@@ -803,11 +803,10 @@ Estes são composições sobre os componentes base. Cada um tem **um** arquivo e
 
 | Componente | Especificação |
 |---|---|
-| **SiteHeader** | `<header className="border-b">` → container `flex h-16 items-center gap-8 px-4 md:px-gutter`: Logo · nav (`hidden md:flex gap-0.5`) · ações (`ml-auto`). Visitante: Button `outline size="sm"` "Entrar" (nas telas de auth troca para "Criar conta" / "Entrar"). Logado: Avatar com DropdownMenu (Minha conta, Sair). Mobile: nav dentro de um Sheet aberto por botão `ghost icon-lg` (`Menu`). |
-| **NavLink** | `h-8 rounded-md px-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground`. Ativo: `text-foreground font-medium` (`aria-current="page"`). Itens: Comprimir · Histórico (logado) · API. |
-| **SiteFooter** | `border-t` → container `flex items-center gap-4 px-4 py-5 md:px-gutter`: Logo `sm` · `label-mono` "© 2026 Proteu" · links `ml-auto` (NavLink). Aparece só nas telas públicas do desktop. |
-| **AppMain** | `<main className="mx-auto w-full max-w-app flex-1 md:border-x">`. São os trilhos verticais que enquadram o conteúdo. |
-| **ToolLayout** (Início → Falhou, desktop) | `grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] gap-14 px-gutter pt-[72px] pb-[88px] items-start`. Coluna esquerda `pt-5`: eyebrow `label-mono` → h1 hero → lead → conteúdo extra. Coluna direita: Card da ferramenta. Mobile: uma coluna, `px-4 pt-8 pb-10 gap-6`, hero em `text-display-sm`. |
+| **Sidebar do app** | ver seção 6.1. Substitui o antigo cabeçalho (SiteHeader, NavLink) e o rodapé (SiteFooter). |
+| **AuthHeader** (`components/auth/auth-header.tsx`) | só nas telas de acesso: `<header className="border-b">` → container `flex h-14 md:h-16 items-center px-4 md:px-gutter`: Logo · Button `outline size="sm"` `ml-auto` que leva à outra tela (em `/login` "Criar conta", em `/register` "Entrar"; nas telas de código e senha, nada). |
+| **AppMain** | `<main className="@container mx-auto w-full max-w-app flex-1">`. É o container que decide as colunas da página (`@4xl:`). |
+| **ToolLayout** (Início → Falhou, desktop) | `grid @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] gap-14 px-gutter pt-[72px] pb-[88px] items-start`. Coluna esquerda `pt-5`: eyebrow `label-mono` → h1 hero → lead → conteúdo extra. Coluna direita: Card da ferramenta. Mobile: uma coluna, `px-4 pt-8 pb-10 gap-6`, hero em `text-display-sm`. |
 | **GestureWord** | a palavra-gesto do título numa cápsula amarela achatada, que ecoa a logo. No máximo uma por tela, só no hero. `inline-block rounded-[.56em] bg-signal text-signal-foreground px-[.12em] pb-[.06em] mx-[.1em] origin-[50%_62%] [transform:scale(1.1,.8)]`. Início: "Dê outra **forma** aos seus vídeos." Pronto: "**75%** mais leve." (com `font-mono tracking-[-0.07em]`). |
 | **Dropzone** (react-dropzone) | `group relative flex min-h-[232px] flex-col items-center justify-center gap-4 rounded-lg border-[1.5px] border-dashed border-input bg-card bg-dots px-6 py-8 text-center transition-colors hover:border-foreground hover:bg-signal-soft focus-visible:ring-3 focus-visible:ring-ring/45`. Emblema: `rounded-[calc(var(--radius-lg)+4px)] bg-card p-2.5 shadow-[0_0_0_1px_var(--border),0_6px_16px_-8px_rgb(17_17_16/0.25)] origin-bottom group-hover:animate-squish` com `<Logo size="mark" />`. Título `text-lg font-semibold tracking-tight` ("Arraste um vídeo aqui" / mobile `compact`, `min-h-[184px]`, `text-base`: "Toque para escolher um vídeo"). Dica `text-sm text-muted-foreground`. Formatos: `rounded-sm bg-card px-2 py-1 label-mono shadow-[0_0_0_1px_var(--border)]` ("MP4 · MOV · WEBM · MKV · AVI — até 500 MB". A pílula lista só os principais; a validação real continua sendo a lista `ALLOWED` de `lib/video.ts`). Arrastando por cima: mesmo visual do hover. Arquivo rejeitado: borda `border-destructive` + Alert destrutivo. |
 | **FileSummary** | topo do card em todo estado em andamento. Tile `grid size-11 place-items-center rounded-md bg-muted text-muted-foreground` com `Film` · nome `text-base font-medium tracking-tight truncate` · meta `font-mono text-2xs text-muted-foreground` ("248,3 MB · video/mp4 · preset MID") · Badge de status à direita. Separado do resto por `border-b pb-5`. |
@@ -819,7 +818,35 @@ Estes são composições sobre os componentes base. Cada um tem **um** arquivo e
 | **ListRow** | `flex items-baseline gap-4 border-b py-3.5 text-sm` (a lista tem `border-t`): índice `font-mono text-2xs text-muted-foreground` · rótulo · meta `ml-auto label-mono`. Usado no "como funciona" do Início e em listas chave/valor. |
 | **FileCard** (Histórico mobile) | Card `p-4`: nome + Badge na mesma linha, meta mono, mini-barra com % de economia e ações (`Download` ghost + menu). |
 | **AuthStage** | `<main className="mx-auto flex w-full max-w-app flex-1 justify-center md:border-x">` → coluna `flex w-full max-w-[480px] items-center px-10 py-24 max-md:items-start max-md:px-4 max-md:py-8`. Sem decoração lateral. |
-| **AuthHeading** | `flex flex-col items-center text-center`: tile `mb-5 grid size-14 place-items-center rounded-md border bg-background` com ícone lucide 22px · título `text-xl font-semibold tracking-tight` · descrição `mt-1.5 max-w-[320px] text-sm text-muted-foreground`. **Todo card de acesso tem tile com o ícone da etapa, nunca a logo** (a logo já está no header): Entrar `LogIn` · Criar conta `UserPlus` · Verificar e-mail `Mail` · Esqueci a senha `KeyRound` · Nova senha `LockKeyhole`. |
+| **AuthHeading** | `flex flex-col items-center text-center`: tile `mb-5 grid size-14 place-items-center rounded-md border bg-background` com ícone lucide 22px · título `text-xl font-semibold tracking-tight` · descrição `mt-1.5 max-w-[320px] text-sm text-muted-foreground`. **Todo card de acesso tem tile com o ícone da etapa, nunca a logo** (a logo já está no `AuthHeader`): Entrar `LogIn` · Criar conta `UserPlus` · Verificar e-mail `Mail` · Esqueci a senha `KeyRound` · Nova senha `LockKeyhole`. |
+
+### 6.1 Sidebar do app (S4 inset)
+
+Código em `components/app-shell/`. Canvas: componentes `AppSidebar` (`cch4jc0xxa`) e `AppTopbar` (`c1pqz7o0xt`); telas 01, 09, C01, 15, 04 escuro; gaveta `X2tKwH25Bg`, `PHJJuvGcDF`, `9RJ-QC9-P8`.
+
+**Onde aparece.** Nas telas do app, que ficam no route group `app/(app)/`: `/`, `/converter`, `/converter/[par]`, `/history`, `/help`, `/formats`. Fica fora das telas de acesso (`app/(auth)/`), que usam o `AuthHeader`.
+
+**Desktop (a partir de `lg`, 1024px).** Grid `256px + minmax(0,1fr)` sobre `bg-muted`. A página fica num card inset à direita: margem de 10px (`my-2.5 mr-2.5`), `rounded-lg`, `border`, `shadow-card`, `bg-background` e `min-h-[calc(100dvh-20px)]`, com o `AppTopbar` no topo. A página rola no `body`. A sidebar é `sticky top-0 h-dvh`, e o pé dela fica no fim da tela, não da página.
+
+**AppSidebar.** `bg-muted p-2.5 pb-3.5`, em coluna:
+- **Logo:** linha `h-11 px-2.5` com `Logo size="sm"`, que leva ao início.
+- **Conta** (`mt-1`). Sem conta (ou sessão anônima): `SidebarGuest`, um card `bg-card p-3.5` com hairline, título "Crie ou entre em sua conta", uma linha muted e os botões Entrar (`default`) e Criar conta (`outline`), `size="sm"` e largura total. Logado: `SidebarUser`, um card `bg-background p-2` com hairline, avatar de 28px, nome, e-mail e o botão de três pontos (`Ellipsis`, 28px, "Abrir menu da conta"). Ele abre o menu à direita, com nome, e-mail e "Sair da conta" (destrutivo). "Configurações" entra junto com a página.
+- **Ferramentas** (`mt-[22px]`): Comprimir, Converter, e Recortar e Redimensionar desativados com a etiqueta "em breve".
+- **Sua conta:** Histórico. Sem conta, fica desativado com a etiqueta "faça login". Ainda sem contagem: a API não devolve o total.
+- **Pé** (`mt-auto pt-[22px]`, `nav aria-label="Ajuda"`): Como funciona, Formatos aceitos e o tema ("Tema escuro" com `Moon` ou "Tema claro" com `Sun`). O rótulo segue a classe `.dark`, sem depender de JS.
+- O rótulo de grupo é `h-7 px-2 text-xs font-medium text-muted-foreground`.
+
+**SidebarItem.** `h-[34px] gap-2.5 rounded-md px-2 text-sm font-medium text-muted-foreground`, com ícone de 16px. Hover: `bg-accent text-foreground`. Pressionado: `bg-secondary`. **Ativo:** card branco com hairline (`bg-card text-foreground shadow-[0_0_0_1px_var(--color-border),0_1px_2px_rgb(17_17_16/0.05)]`) e `aria-current="page"`; `/converter/[par]` conta como Converter. A contagem fica à direita em mono `text-xs`. **Desativado:** `text-muted-foreground/70`, não clica, fica fora do tab e tem `role="link" aria-disabled="true"`. A etiqueta vira um tag em Geist (`rounded-sm border px-1.5 text-xs`) e é lida junto do nome.
+
+**AppTopbar.** `h-[60px] border-b pl-3.5 pr-4 gap-3`. Tem o botão `ghost icon` com `PanelLeft` ("Recolher menu"/"Mostrar menu", `aria-expanded`, `aria-controls="app-sidebar"`), um divisor `h-[18px] w-px bg-border` e o título da página em `text-sm font-medium`. Só aparece no desktop.
+
+**Recolher.** O botão do topbar e `⌘B`/`Ctrl+B` (só a partir de `lg`) escondem a sidebar inteira, sem animar largura. A página ocupa a largura toda, com margem de 10px dos dois lados. O estado fica no cookie `sidebar` (`open`/`closed`), lido no servidor, para não piscar na primeira carga.
+
+**Mobile (abaixo de `lg`).** Cabeçalho `h-14 border-b px-4` com logo, Entrar (`outline sm`, só sem conta) e o botão de menu (`ghost icon`, `Menu`) à direita. O botão abre a mesma `AppSidebar` numa gaveta (`Sheet side="right"`) de 300px, com cantos arredondados só à esquerda e fundo `bg-overlay`. O X ocupa o lugar exato do botão de menu. A gaveta fecha pelo X, pelo fundo, pelo `Esc` e ao trocar de rota, e o foco volta ao botão de menu. Os itens têm alvo de toque de 44px.
+
+**Movimento.** A gaveta entra com `translateX(100%) → 0` em 260ms, na curva `--ease-drawer`, e o fundo faz fade de 200ms. A saída é igual, ao contrário. Com `prefers-reduced-motion`, só fade. Não encurte: o usuário prefere movimento mais lento. O item ativo troca cor e fundo em 150ms. A sidebar e o topbar não têm animação de entrada.
+
+**Acessibilidade.** `<aside>` com três `<nav>`: "Ferramentas", "Sua conta" e "Ajuda". O foco fica preso na gaveta aberta (Base UI).
 
 **Marcadores do Step:**
 
@@ -927,7 +954,7 @@ Textos de referência por tela:
 1. `globals.css` (seção 3.1) + fontes Geist em `layout.tsx`. Remover `bg-app-radial`, `coral`, `gold`, `font-heading` Bricolage.
 2. `components/logo.tsx` (seção 1). Apagar `public/logo/light.svg` e `dark.svg` se não forem usados em outro lugar. Atualizar `favicon.ico` e o título "Proteu".
 3. Componentes base: Button, Badge, Input, password-input, Field, Card, Tabs, radio-group, input-otp, separator, alert-dialog, sheet, table, dropdown-menu, skeleton, sonner, empty. Adicionar Progress e Alert.
-4. Header, SiteFooter, AppMain com trilhos, NavLink.
+4. Sidebar do app (seção 6.1), AuthHeader e AppMain.
 5. Fluxo de compressão: ToolLayout, Dropzone, PresetOption, FileSummary, Readout, CompressionSteps, Stat, BeforeAfter, ComparePreview.
 6. Histórico: tabela (desktop) e FileCard (mobile), Tabs de filtro, busca, paginação, estado vazio, "Expirado".
 7. Auth: AuthStage + AuthHeading em todas as telas, com estados de erro.
