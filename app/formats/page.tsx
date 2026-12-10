@@ -13,7 +13,7 @@ import { Card } from "@/components/ui/card"
 export const metadata: Metadata = {
     title: "Formatos",
     description:
-        "MP4, MOV, WEBM, MKV e AVI até 500 MB. Hoje o resultado sai no mesmo formato que entrou, só que mais leve. Imagens chegam em breve.",
+        "MP4, MOV, WEBM, MKV e AVI até 500 MB. A compressão mantém o formato; o conversor troca vídeo e imagem de formato.",
     alternates: { canonical: "/formats" },
 }
 
@@ -55,7 +55,19 @@ export default function Formats() {
                                     </>
                                 }
                             />
-                            <Stat className="p-0 md:p-0" label="Saída" value="mesmo formato" caption="converter em breve" />
+                            <Stat
+                                className="p-0 md:p-0"
+                                label="Saída"
+                                value="mesmo formato"
+                                caption={
+                                    <Link
+                                        href="/converter"
+                                        className="font-medium text-foreground underline decoration-input underline-offset-[3px] hover:decoration-foreground"
+                                    >
+                                        ou converta
+                                    </Link>
+                                }
+                            />
                         </div>
                     </ToolHero>
                 }
@@ -106,14 +118,19 @@ export default function Formats() {
                 className="grid gap-5 border-t px-4 pt-10 pb-12 md:px-gutter md:pt-14 md:pb-[72px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-14"
             >
                 <div>
-                    <p className="label-mono">Em breve</p>
+                    <p className="label-mono">No conversor</p>
                     <h2 id="imagens" className="mt-3 text-xl font-semibold tracking-[-0.03em] md:text-3xl">
                         Imagens também.
                     </h2>
                     <p className="mt-3 max-w-[400px] text-sm leading-normal text-pretty text-muted-foreground">
-                        <span className="hidden md:inline">Depois dos vídeos, as</span>
-                        <span className="md:hidden">As</span> mesmas ferramentas chegam para fotos: comprimir, converter e
-                        redimensionar.
+                        Fotos já dá pra{" "}
+                        <Link
+                            href="/converter"
+                            className="font-medium text-foreground underline decoration-input underline-offset-[3px] hover:decoration-foreground"
+                        >
+                            converter
+                        </Link>{" "}
+                        de um formato para outro. Comprimir e redimensionar fotos chegam em breve.
                     </p>
                 </div>
                 <ul aria-label="Formatos de imagem" className="flex flex-wrap content-start gap-2 lg:pt-[30px]">

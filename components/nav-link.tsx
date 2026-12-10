@@ -6,7 +6,9 @@ import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 
 export function NavLink({ href, className, children }: { href: string; className?: string; children: React.ReactNode }) {
-    const active = usePathname() === href
+    const pathname = usePathname()
+    // "/" is exact; other sections own their sub-pages (/converter/mov-para-mp4).
+    const active = href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`)
     return (
         <Link
             href={href}

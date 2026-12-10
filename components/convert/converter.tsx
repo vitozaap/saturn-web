@@ -151,7 +151,7 @@ function ConverterScreens({ matrix, initialPair = null }: Omit<ConverterProps, "
             case "progress":
                 return <ConvertingHero enter={enter} detected={detected!} />
             case "result":
-                return <ResultHero enter={enter} />
+                return <ResultHero enter={enter} detected={detected!} />
             case "error":
                 return <ErrorHero enter={enter} detected={detected!} />
         }
@@ -203,7 +203,7 @@ function ConverterScreens({ matrix, initialPair = null }: Omit<ConverterProps, "
             case "progress":
                 return <ConvertingCard detected={detected!} probe={probe} />
             case "result":
-                return <ResultCard onConvertAnother={startOver} />
+                return <ResultCard detected={detected!} probe={probe} onConvertAnother={startOver} />
             case "error":
                 return <ErrorCard onChooseAnother={startOver} />
         }
@@ -214,7 +214,7 @@ function ConverterScreens({ matrix, initialPair = null }: Omit<ConverterProps, "
             screen={screen}
             hero={hero}
             after={after}
-            cardSize={screen === "progress" ? "flush" : "default"}
+            cardSize={screen === "progress" || screen === "result" ? "flush" : "default"}
             // C02 on phones: flush card (the attribute selector outranks a plain max-md:p-0).
             cardClassName={screen === "choosing" ? "max-md:data-[size=default]:p-0" : undefined}
         >
