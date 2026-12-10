@@ -4,7 +4,7 @@ import dynamic from "next/dynamic"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useTheme } from "next-themes"
-import { History, LogOut, Menu, Moon, Plus, Sun } from "lucide-react"
+import { History, LogOut, Menu, Moon, Sun } from "lucide-react"
 
 import { authClient } from "@/lib/auth"
 import { cn, touchTarget } from "@/lib/utils"
@@ -68,7 +68,7 @@ export function HeaderActions({ user }: { user: NavUser | undefined }) {
     const path = usePathname()
     const signedIn = isSignedIn(user)
 
-    if (signedIn) return <SignedInActions user={user!} showNew={path !== "/"} />
+    if (signedIn) return <SignedInActions user={user!} />
 
     // On the sign-in screens the button points to the other screen; on the code
     // and password screens there is nothing to switch to.
@@ -102,18 +102,12 @@ export function HeaderActions({ user }: { user: NavUser | undefined }) {
     )
 }
 
-function SignedInActions({ user, showNew }: { user: NavUser; showNew: boolean }) {
+function SignedInActions({ user }: { user: NavUser }) {
     const { resolvedTheme, setTheme } = useTheme()
     const dark = resolvedTheme === "dark"
     return (
         <div className="ml-auto flex items-center gap-2">
             <ThemeSwitch className="hidden md:inline-flex" />
-            {showNew && (
-                <Link href="/" className={buttonVariants({ size: "sm" })}>
-                    <Plus />
-                    Novo arquivo
-                </Link>
-            )}
             <DropdownMenu>
                 <DropdownMenuTrigger
                     aria-label="Abrir menu da conta"
