@@ -3,15 +3,16 @@
 import { AppWindow } from "lucide-react"
 
 import { CompressionSteps, Step } from "@/components/compress/compression-steps"
-import { FileSummary } from "@/components/compress/file-summary"
-import { Readout } from "@/components/compress/readout"
-import { ToolHero } from "@/components/compress/tool-layout"
+import { FileSummary } from "@/components/tool/file-summary"
+import { Readout } from "@/components/tool/readout"
+import { ToolHero } from "@/components/tool/tool-layout"
 import { Alert, AlertContent, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge, BadgeDot } from "@/components/ui/badge"
 import { formatBytes, formatEta } from "@/lib/format"
 import { useRate } from "@/lib/hooks/use-rate"
-import { CancelDialog } from "./cancel-dialog"
-import { CardFooterRow, useFileInfo } from "./shared"
+import { CancelDialog } from "@/components/tool/cancel-dialog"
+import { CardFooterRow } from "@/components/tool/card-footer-row"
+import { useFileInfo } from "./shared"
 import { UploaderContext } from "./uploader-context"
 
 type Phase = "creating" | "uploading" | "confirming"
@@ -105,8 +106,33 @@ export function SendingCard() {
                 <Step state="pending" title="Pronto para baixar" meta="Link de download gerado ao final" />
             </CompressionSteps>
             <CardFooterRow id={compressionId}>
-                <CancelDialog fileName={name} sizeLabel={sizeLabel} />
+                <CancelUpload fileName={name} sizeLabel={sizeLabel} />
             </CardFooterRow>
         </>
+    )
+}
+
+/**
+ * "Cancelar a compressão?" — only while the upload runs, since CANCEL only exists
+ * in `uploading`. If the upload finishes with the dialog open, the dialog goes
+ * away with the button (the machine already moved on).
+ */
+function CancelUpload({ fileName, sizeLabel }: { fileName: string; sizeLabel: string }) {
+    const actorRef = UploaderContext.useActorRef()
+    const cancelable = UploaderContext.useSelector((snapshot) => snapshot.can({ type: "CANCEL" }))
+    if (!cancelable) return null
+
+    return (
+        <CancelDialog
+            title="Cancelar a compressão?"
+            description={
+                <>
+                    O envio de {fileName} ainda não terminou. Se cancelar agora, ele é descartado e você vai
+                    precisar enviar os {sizeLabel} de novo.
+                </>
+            }
+            keepLabel="Continuar enviando"
+            onConfirm={() => actorRef.send({ type: "CANCEL" })}
+        />
     )
 }

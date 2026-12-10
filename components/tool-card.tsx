@@ -1,3 +1,4 @@
+import Link from "next/link"
 import type { LucideIcon } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
@@ -9,6 +10,8 @@ type ToolCardProps = {
     description: React.ReactNode
     /** available = works today (ink icon, "Disponível"); soon = roadmap (muted icon, "Em breve"). */
     status?: "available" | "soon"
+    /** Where an available tool lives; the whole card links there. */
+    href?: string
     className?: string
 }
 
@@ -16,15 +19,16 @@ type ToolCardProps = {
  * One Proteu tool on the "Como funciona" grid. 4 across on desktop, 2 on phones.
  * In a narrow card (container under 200px) the badge moves to the card's foot.
  */
-export function ToolCard({ icon: Icon, name, description, status = "available", className }: ToolCardProps) {
+export function ToolCard({ icon: Icon, name, description, status = "available", href, className }: ToolCardProps) {
     const available = status === "available"
-    return (
-        <div
-            className={cn(
-                "@container flex h-full flex-col gap-1.5 rounded-lg border bg-card p-5 text-card-foreground max-sm:p-4",
-                className
-            )}
-        >
+    const rootClass = cn(
+        "@container flex h-full flex-col gap-1.5 rounded-lg border bg-card p-5 text-card-foreground max-sm:p-4",
+        href &&
+            "outline-none transition-[border-color] duration-150 ease-out hover:border-foreground focus-visible:ring-3 focus-visible:ring-ring/45",
+        className
+    )
+    const content = (
+        <>
             <div className="mb-3.5 flex items-start justify-between gap-2.5 @max-[200px]:contents">
                 <span
                     className={cn(
@@ -40,6 +44,13 @@ export function ToolCard({ icon: Icon, name, description, status = "available", 
             </div>
             <p className="text-base font-semibold tracking-tight @max-[200px]:order-1">{name}</p>
             <p className="text-sm leading-normal text-pretty text-muted-foreground @max-[200px]:order-2">{description}</p>
-        </div>
+        </>
+    )
+    return href ? (
+        <Link href={href} className={rootClass}>
+            {content}
+        </Link>
+    ) : (
+        <div className={rootClass}>{content}</div>
     )
 }

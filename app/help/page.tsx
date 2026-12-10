@@ -3,10 +3,10 @@ import Link from "next/link"
 import { ArrowLeftRight, Clock, Expand, Image as ImageIcon, Scaling, Scissors, Upload } from "lucide-react"
 
 import { AppMain } from "@/components/app-main"
-import { GestureWord } from "@/components/compress/gesture-word"
-import { ListRow, ListRows } from "@/components/compress/list-row"
-import { Stat } from "@/components/compress/stat"
-import { ToolHero, ToolLayout } from "@/components/compress/tool-layout"
+import { GestureWord } from "@/components/tool/gesture-word"
+import { ListRow, ListRows } from "@/components/tool/list-row"
+import { Stat } from "@/components/tool/stat"
+import { ToolHero, ToolLayout } from "@/components/tool/tool-layout"
 import { ToolCard } from "@/components/tool-card"
 import { Alert, AlertContent, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { buttonVariants } from "@/components/ui/button"
@@ -34,15 +34,17 @@ const TOOLS = [
         icon: Expand,
         name: "Comprimir",
         status: "available",
+        href: "/",
         long: "Deixa o vídeo bem mais leve, sem perda visível.",
         short: "Bem mais leve, sem perda visível.",
     },
     {
         icon: ArrowLeftRight,
         name: "Converter",
-        status: "soon",
-        long: "Troca o formato: MOV para MP4, MKV para WEBM e o que precisar.",
-        short: "MOV para MP4 e o que precisar.",
+        status: "available",
+        href: "/converter",
+        long: "Troca o formato: MOV para MP4, vídeo para GIF ou MP3, HEIC para JPG.",
+        short: "MOV para MP4, HEIC para JPG.",
     },
     {
         icon: Scissors,
@@ -149,21 +151,27 @@ export default function Help() {
                         </h2>
                     </div>
                     <p className="hidden max-w-[380px] text-sm leading-normal text-muted-foreground md:block">
-                        Comprimir é a primeira. As outras chegam aos poucos, no mesmo lugar e do mesmo jeito: envia, escolhe, baixa.
+                        Comprimir e converter já funcionam. As outras chegam aos poucos, no mesmo lugar e do mesmo jeito: envia, escolhe, baixa.
                     </p>
                 </div>
                 <ul className="mt-7 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-                    {TOOLS.map(({ icon, name, status, long, short }) => (
-                        <li key={name}>
-                            <ToolCard icon={icon} name={name} status={status} description={<Fit long={long} short={short} />} />
+                    {TOOLS.map((tool) => (
+                        <li key={tool.name}>
+                            <ToolCard
+                                icon={tool.icon}
+                                name={tool.name}
+                                status={tool.status}
+                                href={"href" in tool ? tool.href : undefined}
+                                description={<Fit long={tool.long} short={tool.short} />}
+                            />
                         </li>
                     ))}
                 </ul>
                 <p className="mt-4 flex items-center gap-2.5 text-sm text-muted-foreground">
                     <ImageIcon className="hidden size-4 shrink-0 md:block" aria-hidden="true" />
                     <Fit
-                        long="Depois dos vídeos, imagens: as mesmas ferramentas para JPG, PNG e WEBP."
-                        short="Depois dos vídeos, imagens: JPG, PNG e WEBP."
+                        long="Imagens já dá pra converter: HEIC, JPG, PNG, WEBP e AVIF. As outras ferramentas chegam depois."
+                        short="Imagens já dá pra converter: HEIC, JPG, PNG, WEBP e AVIF."
                     />
                 </p>
             </section>

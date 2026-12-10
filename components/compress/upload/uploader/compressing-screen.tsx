@@ -3,16 +3,17 @@
 import { Cloud, RefreshCw, WifiOff } from "lucide-react"
 
 import { CompressionSteps, Step } from "@/components/compress/compression-steps"
-import { FileSummary } from "@/components/compress/file-summary"
-import { Readout } from "@/components/compress/readout"
-import { ToolHero } from "@/components/compress/tool-layout"
+import { FileSummary } from "@/components/tool/file-summary"
+import { Readout } from "@/components/tool/readout"
+import { ToolHero } from "@/components/tool/tool-layout"
 import { Alert, AlertActions, AlertContent, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge, BadgeDot } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { formatEta } from "@/lib/format"
 import { useRate, useSecondsSinceMount } from "@/lib/hooks/use-rate"
 import { cn } from "@/lib/utils"
-import { CardFooterRow, useFileInfo } from "./shared"
+import { CardFooterRow } from "@/components/tool/card-footer-row"
+import { useFileInfo } from "./shared"
 import { UploaderContext } from "./uploader-context"
 
 /**
@@ -21,7 +22,7 @@ import { UploaderContext } from "./uploader-context"
  */
 function useCompressionProgress() {
     const queued = UploaderContext.useSelector((snapshot) => snapshot.context.streamStatus === "QUEUED")
-    const percent = UploaderContext.useSelector((snapshot) => snapshot.context.compressedPercent)
+    const percent = UploaderContext.useSelector((snapshot) => snapshot.context.progress)
     return { queued, percent }
 }
 
@@ -67,7 +68,7 @@ function CompressStep({ reconnecting, preset }: { reconnecting: boolean; preset:
 }
 
 function useReconnecting() {
-    return UploaderContext.useSelector((snapshot) => snapshot.matches({ compressing: "reconnecting" }))
+    return UploaderContext.useSelector((snapshot) => snapshot.matches({ processing: "reconnecting" }))
 }
 
 /** Comprimindo, text column. The lead changes while the connection is down. */

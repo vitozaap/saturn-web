@@ -11,14 +11,17 @@ export function HistoryEmpty({ className }: { className?: string }) {
                 <EmptyMedia variant="icon">
                     <Film />
                 </EmptyMedia>
-                <EmptyTitle>Nenhum vídeo por aqui</EmptyTitle>
+                <EmptyTitle>Nenhum arquivo por aqui</EmptyTitle>
                 <EmptyDescription>
-                    Os vídeos que você comprimir aparecem aqui, inclusive os que falharam ou expiraram.
+                    O que você comprimir ou converter aparece aqui, inclusive o que falhou ou expirou.
                 </EmptyDescription>
             </EmptyHeader>
-            <EmptyContent>
+            <EmptyContent className="flex-row flex-wrap justify-center">
                 <Link href="/" className={buttonVariants()}>
                     Comprimir um vídeo
+                </Link>
+                <Link href="/converter" className={buttonVariants({ variant: "outline" })}>
+                    Converter um arquivo
                 </Link>
             </EmptyContent>
         </Empty>
@@ -33,7 +36,7 @@ export function HistoryNoMatch({ onClear, className }: { onClear: () => void; cl
                     <Search />
                 </EmptyMedia>
                 <EmptyTitle>Nada encontrado</EmptyTitle>
-                <EmptyDescription>Nenhum vídeo com esse nome ou status.</EmptyDescription>
+                <EmptyDescription>Nenhum arquivo com esse nome, ferramenta ou status.</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
                 <Button variant="outline" onClick={onClear}>

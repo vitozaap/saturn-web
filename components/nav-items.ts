@@ -10,6 +10,7 @@ export function isSignedIn(user: NavUser | undefined) {
 export function navPages(signedIn: boolean) {
     return [
         { href: "/", label: "Comprimir" },
+        { href: "/converter", label: "Converter" },
         ...(signedIn ? [{ href: "/history", label: "Histórico" }] : []),
     ]
 }

@@ -1,14 +1,10 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
       "**": false,
       "main": true
     }
   },
-  "ci": {
-    "bootstrapping": {
-      "resources": { "vcpus": 2 },
-      "installEnv": {}
-    }
-  }
+  "buildCommand": "npm run lint && npm test && npm run build"
 }
