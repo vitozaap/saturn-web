@@ -250,7 +250,11 @@ O padrão do `uploader.tsx` mantém `ToolLayout` e `Card` montados e usa `Animat
 - **Vídeo para vídeo:** fator por destino sobre o tamanho de origem, calibrado.
 - **Imagem:** fator por par.
 
-Para calibrar, rode um conjunto de amostras pelo worker local e confira contra os números do C02 (MOV de 812 MB com 18:42 dá MP4 ≈ 420, WEBM ≈ 260, MKV ≈ 790, GIF ≈ 9, MP3 ≈ 17, M4A ≈ 14, WAV ≈ 190 MB). Se a margem de erro for grande demais, peça uma estimativa ao backend (P-16).
+Implementado em `lib/convert/estimate.ts` a partir das receitas **atuais** do worker (`worker/src/jobs/convert/recipes.ts`), que diferem do item 3 da seção 0: o áudio que acompanha o H.264 é AAC a 160k, e o WEBM é VP9 CRF 33 `realtime` com Opus a 128k. O áudio é aritmética e sai quase exato; vídeo e imagem dependem do conteúdo.
+
+Os números do C02 no canvas (MOV de 812 MB com 18:42 → MP4 ≈ 420, MP3 ≈ 17 MB…) **não saem das receitas**: um MP3 de ~190 kbps com 18:42 tem ~26 MB. Por isso os testes fixam a aritmética das receitas, e não esses números.
+
+**Calibração pendente:** rode amostras reais (vídeos de celular, gravações de tela, fotos HEIC e PNG) pelo worker local e ajuste as constantes de `estimate.ts`. Se a margem de erro passar de ~30%, peça uma estimativa ao backend (P-16).
 
 ### 6.4 Opções avançadas
 
