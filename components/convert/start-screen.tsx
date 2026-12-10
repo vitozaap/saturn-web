@@ -78,6 +78,27 @@ function LoginNote({ className }: { className?: string }) {
     )
 }
 
+/** C03, text column: more than one file. The gesture word is "vez". */
+export function MultipleHero({ enter, count }: { enter: boolean; count: number }) {
+    return (
+        <ToolHero
+            enter={enter}
+            eyebrow={
+                <>
+                    Converter · {count} arquivos <span className="md:hidden">escolhidos</span>
+                    <span className="hidden md:inline">soltos</span>
+                </>
+            }
+            title={
+                <>
+                    Um de cada <GestureWord animate delay={enter ? 600 : 450}>vez</GestureWord>.
+                </>
+            }
+            lead="O conversor trabalha com um arquivo por vez, pra cada um sair no formato certo. Solte só o que quer converter agora."
+        />
+    )
+}
+
 /** C01, text column. Audio is never named as something to send (D-3). */
 export function StartHero({ enter, matrix }: { enter: boolean; matrix: ConversionFormat[] }) {
     return (
@@ -144,8 +165,26 @@ export function StartCard({
                 <Alert variant="destructive" className="animate-enter">
                     <CircleAlert />
                     <AlertContent>
-                        <AlertTitle>{problem.title}</AlertTitle>
-                        <AlertDescription>{problem.description}</AlertDescription>
+                        <AlertTitle>
+                            {problem.phone ? (
+                                <>
+                                    <span className="md:hidden">{problem.phone.title}</span>
+                                    <span className="hidden md:inline">{problem.title}</span>
+                                </>
+                            ) : (
+                                problem.title
+                            )}
+                        </AlertTitle>
+                        <AlertDescription>
+                            {problem.phone ? (
+                                <>
+                                    <span className="md:hidden">{problem.phone.description}</span>
+                                    <span className="hidden md:inline">{problem.description}</span>
+                                </>
+                            ) : (
+                                problem.description
+                            )}
+                        </AlertDescription>
                         <AlertActions>
                             <Button type="button" size="sm" onClick={open}>
                                 <Upload />

@@ -65,6 +65,7 @@ Isso também elimina o ciclo `setup.ts` ⇄ `states.ts` que a versão antiga pre
 | `job` | `TJob \| null` | evento `STATUS` final (`COMPLETED`), o único que traz a linha inteira |
 | `error` | `string \| null` | todo caminho de erro — em português, pronto para a UI |
 | `failedStep` | `"upload" \| "processing" \| null` | todo caminho de erro — qual etapa a tela de falha marca |
+| `failure` | `"upload" \| "failed" \| "expired" \| "stream" \| null` | todo caminho de erro — o motivo; no `failed`, `job` guarda a linha com o `error` do worker |
 
 > `file` precisa ser `File | null`. A máquina começa em `idle`, sem arquivo. Tipar como
 > não-nulo faz do contexto inicial uma mentira.
@@ -77,7 +78,8 @@ contexto o que alguma tela lê.
 ## Eventos
 
 **Da UI** (`send`): `SUBMIT` (`{ file, params }`), `CANCEL`, `RETRY`, `RESET`, `DOWNLOAD`,
-`RECONNECT` ("Tentar agora" na tela sem conexão).
+`RECONNECT` ("Tentar agora" na tela sem conexão), `RESUME` ("Tentar agora" depois de perder o
+acompanhamento).
 
 **Dos atores filhos** (`sendBack`): `UPLOAD_PROGRESS` (`{ percent }`), `UPLOAD_DONE`,
 `UPLOAD_ERROR` (`{ message }`), `STATUS` (`{ status, progress, job }`, o evento do SSE com a
@@ -150,8 +152,9 @@ completed
  └─ RESET    ─→ idle
 
 error
- ├─ RETRY ─→ creating                      (reaproveita file + params)
- └─ RESET ─→ idle
+ ├─ RETRY  ─→ creating                     (reaproveita file + params)
+ ├─ RESUME ─→ processing                   (só com failure "stream": segue o mesmo job, sem reenviar)
+ └─ RESET  ─→ idle
 ```
 
 **Por que `uploading` e `processing` não usam `onDone`/`onError`:** ambos invocam atores

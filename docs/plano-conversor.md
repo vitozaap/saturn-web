@@ -208,7 +208,7 @@ O padrão do `uploader.tsx` mantém `ToolLayout` e `Card` montados e usa `Animat
 
 ### 6.2 Matriz de formatos
 
-- **Fonte única:** o `GET /converter/formats`, buscado no `page.tsx` (servidor) com revalidação diária e passado como prop. O client nunca tem a matriz fixa no código. Não há cópia local. Na prática a rota é dinâmica (o layout raiz lê a sessão), então a matriz é buscada no primeiro request e fica no cache do `fetch` por 1 dia; se a API estiver fora nesse momento, a página falha (não o build).
+- **Fonte única:** o `GET /converter/formats`, buscado no `page.tsx` (servidor) com revalidação diária e passado como prop. O client nunca tem a matriz fixa no código. Não há cópia local. O `next build` tenta pré-renderizar `/converter` e executa esse `fetch` antes de cair para dinâmico (o layout raiz lê a sessão): **o build precisa de um `API_URL` no ar**, e falha se a API estiver fora. Em runtime, a matriz fica no cache do `fetch` por 1 dia.
 - **Helpers em `lib/convert/formats.ts`:**
   - `targetsFor(source)`
   - `groupTargets(targets)` monta as famílias: **Vídeo** (MP4, WEBM, MOV, MKV), **Animação e áudio** (GIF, MP3, M4A, WAV) e **Imagem** (JPG, PNG, WEBP, AVIF).
@@ -563,7 +563,7 @@ O canvas não foi alterado, a pedido. Para ele voltar a ser a fonte de verdade, 
 6. **Larguras intermediárias não desenhadas:** cobertas por container queries e QA na fase 7.
 7. **Vídeo mudo com destino de áudio** só falha no worker. A UX depende do mapa de erros (seção 7). Sondar a faixa de áudio no cliente não é confiável.
 8. **Prévia pela URL de download:** cada entrada no Pronto pede uma URL assinada e baixa a saída (um vídeo pode ter centenas de MB). Use `preload="metadata"` no vídeo e só carregue o arquivo inteiro no play.
-9. **Matriz da API:** se o `GET /converter/formats` estiver fora do ar quando o cache de 1 dia expirar, a página `/converter` falha. É aceitável, porque a matriz não deve divergir do backend. (A rota é dinâmica, então isso acontece em runtime, não no build.)
+9. **Matriz da API:** se o `GET /converter/formats` estiver fora do ar, o **build** falha, e em runtime a página falha quando o cache de 1 dia expirar. É aceitável, porque a matriz não deve divergir do backend. O `API_URL` do CI da Vercel precisa apontar para `https://api.proteu.pro` (em 10/12 ainda apontava para o antigo `api.squish.digital`, fora do ar, e o build dos PRs #47–#51 quebrou).
 
 ---
 

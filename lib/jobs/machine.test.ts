@@ -246,6 +246,33 @@ describe("createJobMachine", () => {
         expect(io.created[1]).toEqual({ file, params: { target: "WEBM" } })
     })
 
+    it("keeps the FAILED row so the tool can read the worker's reason", async () => {
+        const { actor, io } = await toProcessing()
+        const row = { id: "job-1", outputSize: "0", error: "O vídeo não tem áudio." }
+        io.stream!({ type: "STATUS", status: "FAILED", progress: null, job: row })
+        expect(actor.getSnapshot().context).toMatchObject({ failure: "failed", job: row })
+    })
+
+    it("RESUME follows the same job after a lost stream, without re-uploading", async () => {
+        const { actor, io } = await toProcessing()
+        io.stream!({ type: "STREAM_ERROR" })
+        await vi.advanceTimersByTimeAsync(RECONNECT_WINDOW_MS)
+        expect(actor.getSnapshot().context).toMatchObject({ failure: "stream", error: "stream lost" })
+
+        actor.send({ type: "RESUME" })
+        expect(actor.getSnapshot().value).toEqual({ processing: "streaming" })
+        expect(actor.getSnapshot().context).toMatchObject({ failure: null, error: null, jobId: "job-1" })
+        expect(io.created).toHaveLength(1)
+        expect(io.streamsOpened).toBe(2)
+    })
+
+    it("RESUME does nothing after a real failure", async () => {
+        const { actor, io } = await toProcessing()
+        io.stream!({ type: "STATUS", status: "FAILED", progress: null, job: null })
+        actor.send({ type: "RESUME" })
+        expect(actor.getSnapshot().value).toBe("error")
+    })
+
     it("marks create, upload and confirm failures as the upload step", async () => {
         const failing = start({
             overrides: { createJob: fromPromise(async () => Promise.reject(new Error("no session"))) },
@@ -259,7 +286,7 @@ describe("createJobMachine", () => {
         await settle()
         io.upload!({ type: "UPLOAD_ERROR", message: "network" })
         expect(actor.getSnapshot().value).toBe("error")
-        expect(actor.getSnapshot().context).toMatchObject({ error: "network", failedStep: "upload" })
+        expect(actor.getSnapshot().context).toMatchObject({ error: "network", failedStep: "upload", failure: "upload" })
     })
 
     it("RESET from error or completed returns to a blank idle", async () => {

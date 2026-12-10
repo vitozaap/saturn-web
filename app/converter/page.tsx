@@ -31,9 +31,10 @@ const jsonLd = {
 
 export default async function ConverterPage() {
     // The API's matrix is the single source of truth, kept for a day in the
-    // fetch cache (lib/api.server.ts). The route is dynamic (the root layout
-    // reads the session), so it is fetched on the first request, not at build:
-    // if the API is down then, the page errors instead of offering stale pairs.
+    // fetch cache (lib/api.server.ts). `next build` tries to prerender this
+    // page and runs this fetch before bailing out to dynamic (the root layout
+    // reads the session), so the build needs a reachable API_URL — on purpose:
+    // the UI never offers a pair the API would refuse.
     const matrix = await getConversionFormats()
     return (
         <AppMain className="flex flex-col">

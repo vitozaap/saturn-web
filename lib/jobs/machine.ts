@@ -19,6 +19,12 @@ import type { JobStatus } from "@/lib/types"
 /** Where a run stopped: before the job was queued (upload) or in the job itself. */
 export type FailedStep = "upload" | "processing"
 
+/**
+ * Why it stopped: the upload (create/PUT/confirm), the job FAILED or EXPIRED,
+ * or the SSE never came back (the job itself may still be fine).
+ */
+export type Failure = "upload" | "failed" | "expired" | "stream"
+
 export type JobContext<TJob, TParams> = {
     file: File | null
     /** Tool-specific input kept across RETRY (compression: the preset; conversion: the target). */
@@ -36,6 +42,7 @@ export type JobContext<TJob, TParams> = {
     job: TJob | null
     error: string | null
     failedStep: FailedStep | null
+    failure: Failure | null
 }
 
 /** The SSE envelope, with the tool's row key (`compression`, `conversion`) normalized to `job`. */
@@ -57,6 +64,8 @@ export type JobEvents<TJob, TParams> =
     | ({ type: "STATUS" } & JobStreamEvent<TJob>)
     | { type: "STREAM_ERROR" }
     | { type: "RECONNECT" }
+    /** After the stream was lost: follow the same job again, without re-uploading. */
+    | { type: "RESUME" }
 
 export type JobEmitted = { type: "notify"; message: string } | { type: "download"; url: string }
 
@@ -118,6 +127,7 @@ export function createJobMachine<TJob, TParams>(config: JobMachineConfig<TJob, T
         job: null,
         error: null,
         failedStep: null,
+        failure: null,
     })
 
     // A retry keeps the file and its params and wipes the rest.
@@ -198,15 +208,22 @@ export function createJobMachine<TJob, TParams>(config: JobMachineConfig<TJob, T
             storeStreamError: assign({
                 error: messages.streamLost,
                 failedStep: "processing" as const,
+                failure: "stream" as const,
             }),
+            // The FAILED row is kept: its `error` is the worker's reason, which a
+            // tool may map to its own copy (the converter's "Esse vídeo não tem som").
             storeStatusError: assign(({ event }) => {
                 assertEvent(event, "STATUS")
+                const expired = event.status === "EXPIRED"
                 return {
                     streamStatus: event.status,
                     failedStep: "processing" as const,
-                    error: event.status === "EXPIRED" ? messages.expired : messages.failed,
+                    failure: expired ? ("expired" as const) : ("failed" as const),
+                    error: expired ? messages.expired : messages.failed,
+                    job: event.job,
                 }
             }),
+            clearFailure: assign({ error: null, failedStep: null, failure: null }),
         },
         delays: {
             reconnectWindow: RECONNECT_WINDOW_MS,
@@ -214,6 +231,7 @@ export function createJobMachine<TJob, TParams>(config: JobMachineConfig<TJob, T
         guards: {
             // Offline, the screen promises to update by itself: never give up.
             // Online and still failing means the server side is the problem.
+            canResume: ({ context }) => context.failure === "stream" && context.jobId !== null,
             isOnline: () => typeof navigator === "undefined" || navigator.onLine !== false,
             isCompleted: ({ event }) => event.type === "STATUS" && event.status === "COMPLETED",
             isFailed: ({ event }) => event.type === "STATUS" && (event.status === "FAILED" || event.status === "EXPIRED"),
@@ -255,6 +273,7 @@ export function createJobMachine<TJob, TParams>(config: JobMachineConfig<TJob, T
                         actions: assign({
                             error: ({ event }) => (event.error as Error).message,
                             failedStep: "upload",
+                            failure: "upload",
                         }),
                     },
                 },
@@ -276,6 +295,7 @@ export function createJobMachine<TJob, TParams>(config: JobMachineConfig<TJob, T
                         actions: assign({
                             error: ({ event }) => event.message,
                             failedStep: "upload",
+                            failure: "upload",
                         }),
                     },
                     UPLOAD_PROGRESS: {
@@ -294,6 +314,7 @@ export function createJobMachine<TJob, TParams>(config: JobMachineConfig<TJob, T
                         actions: assign({
                             error: ({ event }) => (event.error as Error).message,
                             failedStep: "upload",
+                            failure: "upload",
                         }),
                     },
                 },
@@ -363,6 +384,7 @@ export function createJobMachine<TJob, TParams>(config: JobMachineConfig<TJob, T
                 on: {
                     RESET: "idle",
                     RETRY: "creating",
+                    RESUME: { guard: "canResume", target: "processing", actions: "clearFailure" },
                 },
             },
         },

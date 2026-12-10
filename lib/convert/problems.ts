@@ -2,7 +2,12 @@ import { formatBytes, truncateFilename } from "@/lib/format"
 import { extensionOf, MAX_UPLOAD_SIZE_LABEL, type FileProblem } from "@/lib/media"
 import type { ConversionFormat } from "@/lib/types"
 
-export type ProblemCopy = { title: string; description: string }
+export type ProblemCopy = {
+    title: string
+    description: string
+    /** Phones pick files instead of dropping them (C03 mobile). */
+    phone?: { title: string; description: string }
+}
 
 /** "vídeo (MP4, MOV, …) e imagem (JPG, …)", from the matrix — never a hard-coded list. */
 function acceptedList(matrix: ConversionFormat[]): string {
@@ -21,6 +26,10 @@ export function describeProblem(problem: FileProblem, matrix: ConversionFormat[]
             return {
                 title: `Você soltou ${problem.count} arquivos`,
                 description: "O conversor aceita um por vez. Solte só um aqui embaixo.",
+                phone: {
+                    title: `Você escolheu ${problem.count} arquivos`,
+                    description: "Escolha só um. Os outros podem vir depois.",
+                },
             }
         case "too_large":
             return {
