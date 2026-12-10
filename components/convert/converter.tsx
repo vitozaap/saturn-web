@@ -15,11 +15,11 @@ import { ConverterContext } from "./converter-context"
 import { ConvertingAfter, ConvertingCard, ConvertingHero } from "./converting-screen"
 import { ErrorCard, ErrorHero } from "./error-screen"
 import { ResultCard, ResultHero } from "./result-screen"
-import { StartAfter, StartCard, StartHero } from "./start-screen"
+import { MultipleHero, StartAfter, StartCard, StartHero } from "./start-screen"
 
 /** Before the upload: C01 (with the last refusal, if any) or C02 for a detected file. */
 type Selection =
-    | { step: "start"; problem: ProblemCopy | null }
+    | { step: "start"; problem: ProblemCopy | null; multiple?: number }
     | { step: "choosing"; detected: DetectedFile; target: MediaFormat | null }
 
 type JobScreen = "idle" | "progress" | "result" | "error"
@@ -108,7 +108,12 @@ function ConverterScreens({ matrix, initialPair = null }: Omit<ConverterProps, "
                       detected: result.detected,
                       target: defaultTarget(matrix, result.detected.format, initialPair),
                   }
-                : { step: "start", problem: describeProblem(result.problem, matrix) },
+                : {
+                      step: "start",
+                      problem: describeProblem(result.problem, matrix),
+                      // C03 swaps the hero too; other refusals stay on C01.
+                      multiple: result.problem.kind === "multiple" ? result.problem.count : undefined,
+                  },
         )
     }
 
@@ -140,12 +145,26 @@ function ConverterScreens({ matrix, initialPair = null }: Omit<ConverterProps, "
         backToStart()
     }
 
-    const screen = jobScreen !== "idle" && detected ? jobScreen : selection.step
+    // "Escolher outro formato" (e.g. a silent video sent to MP3): back to C02, same file.
+    const chooseAnotherFormat = () => {
+        if (!detected) return
+        actorRef.send({ type: "RESET" })
+        setSelection({ step: "choosing", detected, target: defaultTarget(matrix, detected.format, null) })
+    }
+
+    const screen =
+        jobScreen !== "idle" && detected
+            ? jobScreen
+            : selection.step === "start" && selection.multiple
+              ? "multiple"
+              : selection.step
 
     const hero = (enter: boolean) => {
         switch (screen) {
             case "start":
                 return <StartHero enter={enter} matrix={matrix} />
+            case "multiple":
+                return <MultipleHero enter={enter} count={selection.step === "start" ? (selection.multiple ?? 0) : 0} />
             case "choosing":
                 return <ChooseHero enter={enter} detected={detected!} targets={targets} />
             case "progress":
@@ -160,6 +179,7 @@ function ConverterScreens({ matrix, initialPair = null }: Omit<ConverterProps, "
     const after = (className: string | undefined) => {
         switch (screen) {
             case "start":
+            case "multiple":
                 return <StartAfter matrix={matrix} className={className} />
             case "choosing":
                 return (
@@ -179,6 +199,7 @@ function ConverterScreens({ matrix, initialPair = null }: Omit<ConverterProps, "
     const content = (() => {
         switch (screen) {
             case "start":
+            case "multiple":
                 return (
                     <StartCard
                         matrix={matrix}
@@ -205,7 +226,9 @@ function ConverterScreens({ matrix, initialPair = null }: Omit<ConverterProps, "
             case "result":
                 return <ResultCard detected={detected!} probe={probe} onConvertAnother={startOver} />
             case "error":
-                return <ErrorCard onChooseAnother={startOver} />
+                return (
+                    <ErrorCard detected={detected!} onChooseFormat={chooseAnotherFormat} onChooseAnother={startOver} />
+                )
         }
     })()
 

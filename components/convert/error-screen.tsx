@@ -1,40 +1,34 @@
 "use client"
 
-import { CircleAlert, RotateCcw, Upload } from "lucide-react"
+import { useState } from "react"
+import { ArrowLeftRight, Check, CircleAlert, Copy, RefreshCw, RotateCcw, Upload } from "lucide-react"
 
+import { FileSummary } from "@/components/tool/file-summary"
 import { ToolHero } from "@/components/tool/tool-layout"
 import { Alert, AlertContent, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { describeFailure, type ErrorAction } from "@/lib/convert/errors"
+import { formatBytes } from "@/lib/format"
 import type { DetectedFile } from "@/lib/media"
 import { ConverterContext } from "./converter-context"
 
-// Interim "Falhou" (phase 4): the reason from the machine, retry or another
-// file. Phase 6 maps worker errors to specific copy (silent video → audio…).
+/** "Falhou" (no frame; modelled on the compression's 08): why it stopped and the most useful next step. */
 
-const COPY = {
-    upload: {
-        title: "Não deu pra enviar.",
-        lead: "A conexão caiu no meio do envio. Tente de novo.",
-        alert: "O envio foi interrompido",
-    },
-    processing: {
-        title: "Não deu pra converter.",
-        lead: "O envio funcionou, mas a conversão parou no caminho. Veja o motivo e tente de novo.",
-        alert: "A conversão não terminou",
-    },
-}
-
-function useStep() {
-    return ConverterContext.useSelector((snapshot) => snapshot.context.failedStep ?? "upload")
+function useFailureCopy() {
+    const failure = ConverterContext.useSelector((snapshot) => snapshot.context.failure)
+    const workerError = ConverterContext.useSelector((snapshot) => snapshot.context.job?.error ?? null)
+    const error = ConverterContext.useSelector((snapshot) => snapshot.context.error)
+    return describeFailure(failure, workerError, error)
 }
 
 export function ErrorHero({ enter, detected }: { enter: boolean; detected: DetectedFile }) {
     const target = ConverterContext.useSelector((snapshot) => snapshot.context.params.target)
-    const copy = COPY[useStep()]
+    const copy = useFailureCopy()
     return (
         <ToolHero
             enter={enter}
-            eyebrow={`Falhou · ${detected.format} → ${target}`}
+            eyebrow={`Falhou · ${copy.step === "upload" ? "envio" : `${detected.format} → ${target}`}`}
             eyebrowTone="destructive"
             title={copy.title}
             lead={copy.lead}
@@ -42,29 +36,91 @@ export function ErrorHero({ enter, detected }: { enter: boolean; detected: Detec
     )
 }
 
-export function ErrorCard({ onChooseAnother }: { onChooseAnother: () => void }) {
-    const actorRef = ConverterContext.useActorRef()
-    const error = ConverterContext.useSelector((snapshot) => snapshot.context.error)
-    const copy = COPY[useStep()]
+function CopyIdButton({ id }: { id: string }) {
+    const [copied, setCopied] = useState(false)
     return (
-        <div className="flex flex-col gap-4">
-            <Alert variant="destructive">
+        <Button
+            variant="ghost"
+            size="sm"
+            onClick={async () => {
+                try {
+                    await navigator.clipboard.writeText(id)
+                    setCopied(true)
+                    setTimeout(() => setCopied(false), 2000)
+                } catch {
+                    // Clipboard blocked (permissions, insecure context): nothing to do.
+                }
+            }}
+        >
+            {copied ? <Check /> : <Copy />}
+            {copied ? "Copiado" : "Copiar ID"}
+        </Button>
+    )
+}
+
+const ICON: Record<ErrorAction, React.ReactNode> = {
+    retry: <RotateCcw />,
+    resume: <RefreshCw />,
+    "choose-format": <ArrowLeftRight />,
+    "choose-file": <Upload />,
+}
+
+export function ErrorCard({
+    detected,
+    onChooseFormat,
+    onChooseAnother,
+}: {
+    detected: DetectedFile
+    /** Back to C02 with the same file (e.g. a silent video sent to MP3). */
+    onChooseFormat: () => void
+    onChooseAnother: () => void
+}) {
+    const actorRef = ConverterContext.useActorRef()
+    const jobId = ConverterContext.useSelector((snapshot) => snapshot.context.jobId)
+    const copy = useFailureCopy()
+
+    const run = (action: ErrorAction) => {
+        if (action === "retry") actorRef.send({ type: "RETRY" })
+        else if (action === "resume") actorRef.send({ type: "RESUME" })
+        else if (action === "choose-format") onChooseFormat()
+        else onChooseAnother()
+    }
+
+    return (
+        <div className="flex flex-col">
+            <FileSummary
+                name={detected.file.name}
+                meta={`${formatBytes(detected.file.size)} · ${detected.format}`}
+                media={detected.kind === "IMAGE" ? "image" : "video"}
+                badge={<Badge variant="destructive">Falhou</Badge>}
+            />
+            <Alert variant="destructive" className="mt-5">
                 <CircleAlert />
                 <AlertContent>
-                    <AlertTitle>{copy.alert}</AlertTitle>
-                    {error && <AlertDescription>{error}</AlertDescription>}
+                    <AlertTitle>{copy.alertTitle}</AlertTitle>
+                    <AlertDescription>{copy.alertDescription}</AlertDescription>
                 </AlertContent>
             </Alert>
-            <div className="grid gap-2.5 md:grid-cols-2">
-                <Button size="lg" onClick={() => actorRef.send({ type: "RETRY" })}>
-                    <RotateCcw />
-                    Tentar de novo
+            <div className="mt-6 grid gap-2.5 md:grid-cols-2">
+                <Button size="lg" onClick={() => run(copy.primary.action)} className={copy.offerAnotherFile ? "" : "md:col-span-2"}>
+                    {ICON[copy.primary.action]}
+                    {copy.primary.label}
                 </Button>
-                <Button variant="outline" size="lg" onClick={onChooseAnother}>
-                    <Upload />
-                    Escolher outro arquivo
-                </Button>
+                {copy.offerAnotherFile && (
+                    <Button variant="outline" size="lg" onClick={onChooseAnother}>
+                        <Upload />
+                        Escolher outro arquivo
+                    </Button>
+                )}
             </div>
+            {jobId && (
+                <div className="mt-5 flex min-h-8 items-center gap-3 border-t pt-[18px]">
+                    <span className="truncate font-mono text-2xs text-muted-foreground">ID {jobId}</span>
+                    <div className="ml-auto shrink-0">
+                        <CopyIdButton id={jobId} />
+                    </div>
+                </div>
+            )}
         </div>
     )
 }
