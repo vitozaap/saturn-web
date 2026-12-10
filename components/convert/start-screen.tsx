@@ -4,66 +4,23 @@ import Link from "next/link"
 import { useDropzone } from "react-dropzone"
 import { CircleAlert, Upload } from "lucide-react"
 
-import { FormatPair } from "@/components/convert/format-pair"
 import { SupportedFormats } from "@/components/convert/supported-formats"
 import Dropzone from "@/components/tool/dropzone"
 import { GestureWord } from "@/components/tool/gesture-word"
 import { ToolHero } from "@/components/tool/tool-layout"
 import { Alert, AlertActions, AlertContent, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { pairSlug, targetsFor } from "@/lib/convert/formats"
-import { findPairPage } from "@/lib/convert/pair-pages"
 import type { ProblemCopy } from "@/lib/convert/problems"
 import { MAX_UPLOAD_SIZE_LABEL } from "@/lib/media"
 import type { ConversionFormat, MediaFormat } from "@/lib/types"
 import { useIsRegistered } from "@/lib/useIsRegistered"
 import { cn, touchTarget } from "@/lib/utils"
 
-/** "Mais usadas": 8 on desktop, the first 6 of the phone's order on phones (C01 frames). */
-const POPULAR_DESKTOP: [MediaFormat, MediaFormat][] = [
-    ["MOV", "MP4"],
-    ["MP4", "GIF"],
-    ["MP4", "MP3"],
-    ["HEIC", "JPG"],
-    ["PNG", "WEBP"],
-    ["WEBM", "MP4"],
-    ["GIF", "MP4"],
-    ["JPG", "PNG"],
-]
-const POPULAR_MOBILE: [MediaFormat, MediaFormat][] = [
-    ["MOV", "MP4"],
-    ["HEIC", "JPG"],
-    ["MP4", "GIF"],
-    ["MP4", "MP3"],
-    ["PNG", "WEBP"],
-    ["WEBM", "MP4"],
-]
-
 /** `accept` for react-dropzone, from the matrix: filters the system picker. The real check is detectFile. */
 export function acceptFor(matrix: ConversionFormat[]) {
     const extensions = (kind: ConversionFormat["kind"]) =>
         matrix.filter((entry) => entry.kind === kind).flatMap((entry) => entry.extensions.map((ext) => `.${ext}`))
     return { "video/*": extensions("VIDEO"), "image/*": extensions("IMAGE") }
-}
-
-/** A chip links to its /converter/[par] page when there is one; otherwise it stays inert. */
-function hrefFor(from: MediaFormat, to: MediaFormat) {
-    return findPairPage(pairSlug(from, to)) ? undefined : null
-}
-
-function PopularPairs({ matrix, pairs }: { matrix: ConversionFormat[]; pairs: [MediaFormat, MediaFormat][] }) {
-    // Only pairs the API still allows.
-    const valid = pairs.filter(([from, to]) => targetsFor(matrix, from).includes(to))
-    return (
-        <div>
-            <p className="label-mono">Mais usadas</p>
-            <div className="mt-3 flex max-w-[470px] flex-wrap gap-2 md:mt-3.5">
-                {valid.map(([from, to]) => (
-                    <FormatPair key={`${from}-${to}`} from={from} to={to} href={hrefFor(from, to)} />
-                ))}
-            </div>
-        </div>
-    )
 }
 
 function LoginNote({ className }: { className?: string }) {
@@ -108,7 +65,7 @@ export function MultipleHero({ enter, count }: { enter: boolean; count: number }
 export type PairIntro = { from: MediaFormat; to: MediaFormat; lead: string }
 
 /** C01, text column. Audio is never named as something to send (D-3). */
-export function StartHero({ enter, matrix, intro }: { enter: boolean; matrix: ConversionFormat[]; intro?: PairIntro }) {
+export function StartHero({ enter, intro }: { enter: boolean; intro?: PairIntro }) {
     return (
         <ToolHero
             enter={enter}
@@ -134,22 +91,14 @@ export function StartHero({ enter, matrix, intro }: { enter: boolean; matrix: Co
                 "Envie um vídeo ou uma foto. O Proteu reconhece o arquivo e mostra só os formatos que funcionam com ele."
             }
         >
-            <div className="mt-11 hidden border-t pt-5 lg:block">
-                <PopularPairs matrix={matrix} pairs={POPULAR_DESKTOP} />
-            </div>
-            <LoginNote className="mt-7 hidden lg:block" />
+            <LoginNote className="mt-9 hidden lg:block" />
         </ToolHero>
     )
 }
 
-/** C01, below the card on phones and tablets: the shortcuts, then the sign-in note. */
-export function StartAfter({ matrix, className }: { matrix: ConversionFormat[]; className?: string }) {
-    return (
-        <div className={cn("flex flex-col gap-6 lg:hidden", className)}>
-            <PopularPairs matrix={matrix} pairs={POPULAR_MOBILE} />
-            <LoginNote />
-        </div>
-    )
+/** C01, below the card on phones and tablets: the sign-in note. */
+export function StartAfter({ className }: { className?: string }) {
+    return <LoginNote className={cn("lg:hidden", className)} />
 }
 
 /**

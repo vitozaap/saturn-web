@@ -164,7 +164,7 @@ function ConverterScreens({ matrix, initialPair = null, intro }: Omit<ConverterP
     const hero = (enter: boolean) => {
         switch (screen) {
             case "start":
-                return <StartHero enter={enter} matrix={matrix} intro={intro} />
+                return <StartHero enter={enter} intro={intro} />
             case "multiple":
                 return <MultipleHero enter={enter} count={selection.step === "start" ? (selection.multiple ?? 0) : 0} />
             case "choosing":
@@ -182,7 +182,7 @@ function ConverterScreens({ matrix, initialPair = null, intro }: Omit<ConverterP
         switch (screen) {
             case "start":
             case "multiple":
-                return <StartAfter matrix={matrix} className={className} />
+                return <StartAfter className={className} />
             case "choosing":
                 return (
                     <ChooseAfter

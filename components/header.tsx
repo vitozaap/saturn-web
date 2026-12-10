@@ -1,10 +1,10 @@
 import Link from "next/link"
 
 import { getSession } from "@/lib/sessionServer"
-import { HeaderActions, HeaderNav } from "./header-actions"
+import { HeaderActions, HeaderNav, MobileToolNav } from "./header-actions"
 import { Logo } from "./logo"
 
-function HeaderFrame({ children }: { children: React.ReactNode }) {
+function HeaderFrame({ children, below }: { children: React.ReactNode; below?: React.ReactNode }) {
     return (
         <header className="border-b">
             <div className="mx-auto flex h-14 w-full max-w-app items-center gap-8 px-4 md:h-16 md:px-gutter">
@@ -17,6 +17,7 @@ function HeaderFrame({ children }: { children: React.ReactNode }) {
                 </Link>
                 {children}
             </div>
+            {below}
         </header>
     )
 }
@@ -25,7 +26,7 @@ export async function Header() {
     const session = await getSession()
     const user = session.data?.user
     return (
-        <HeaderFrame>
+        <HeaderFrame below={<MobileToolNav user={user} />}>
             <HeaderNav user={user} />
             <HeaderActions user={user} />
         </HeaderFrame>
