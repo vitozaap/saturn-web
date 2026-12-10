@@ -31,10 +31,11 @@ function TableSkeleton() {
                 <TableHeader>
                     <TableRow className="hover:bg-transparent">
                         <TableHead>Arquivo</TableHead>
+                        <TableHead>Operação</TableHead>
                         <TableHead>Status</TableHead>
                         <TableHead className="text-right">Original</TableHead>
                         <TableHead className="text-right">Final</TableHead>
-                        <TableHead>Economia</TableHead>
+                        <TableHead>Diferença</TableHead>
                         <TableHead>Data</TableHead>
                         <TableHead>
                             <span className="sr-only">Ações</span>
@@ -51,6 +52,12 @@ function TableSkeleton() {
                                         <Skeleton className="h-3.5 w-2/5" />
                                         <Skeleton className="h-2.5 w-16" />
                                     </div>
+                                </div>
+                            </TableCell>
+                            <TableCell>
+                                <div className="flex flex-col gap-1.5">
+                                    <Skeleton className="h-3 w-20" />
+                                    <Skeleton className="h-2.5 w-14" />
                                 </div>
                             </TableCell>
                             <TableCell>

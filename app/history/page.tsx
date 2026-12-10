@@ -8,7 +8,7 @@ import { historyTotals } from "@/components/history/helpers"
 import { HistoryHeader } from "@/components/history/historyHeader"
 import { HISTORY_STATS_CLASS, HistorySkeleton } from "@/components/history/historySkeleton"
 import { HistoryView } from "@/components/history/historyView"
-import { listCompressions } from "@/lib/api.server"
+import { listAllHistory } from "@/lib/api.server"
 import { formatDelta } from "@/lib/format"
 import { getSession } from "@/lib/sessionServer"
 import { cn } from "@/lib/utils"
@@ -21,30 +21,33 @@ export const metadata: Metadata = { title: "Histórico", robots: { index: false,
  * from 450ms); the header above is shared with the skeleton and stays put.
  */
 async function HistoryContent() {
-    const compressions = await listCompressions()
-    const totals = historyTotals(compressions)
+    const items = await listAllHistory()
+    const totals = historyTotals(items)
+    const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
     return (
         <div className="flex flex-col gap-8">
-            {compressions.length > 0 && (
+            {items.length > 0 && (
                 <StatGrid className={cn("animate-enter", HISTORY_STATS_CLASS)}>
                     <Stat
-                        label="Vídeos"
+                        label="Arquivos"
                         value={String(totals.count)}
-                        caption={`${totals.ready} prontos · ${totals.running} em andamento`}
+                        caption={`${plural(totals.compressions, "compressão", "compressões")} · ${plural(totals.conversions, "conversão", "conversões")}`}
                     />
                     <Stat label="Antes" value={totals.before} caption="soma dos originais" />
-                    <Stat label="Depois" value={totals.after} caption="soma dos comprimidos" />
+                    <Stat label="Depois" value={totals.after} caption="soma dos resultados" />
                     <Stat
                         label="Economizado"
                         value={totals.saved}
                         tone="signal"
-                        caption={totals.mean ? `média de ${formatDelta(totals.mean)} por vídeo` : undefined}
+                        caption={
+                            totals.mean ? `nas compressões · ${formatDelta(totals.mean)} por vídeo` : "nas compressões"
+                        }
                     />
                 </StatGrid>
             )}
 
-            <HistoryView compressions={compressions} />
+            <HistoryView items={items} />
         </div>
     )
 }
