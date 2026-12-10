@@ -3,15 +3,10 @@
   "tasks": {
     "build": {
       "outputs": [".next/**", "!.next/cache/**"],
-      "env": ["API_URL"],
-      "tags": ["ci"]
+      "env": ["API_URL"]
     },
-    "lint": {
-      "tags": ["ci"]
-    },
-    "test": {
-      "tags": ["ci"]
-    },
+    "lint": {},
+    "test": {},
     "test:e2e": {
       "cache": false
     }
