@@ -1,6 +1,6 @@
 import "server-only"
 import { cookies } from "next/headers"
-import type { Compression } from "./types"
+import type { Compression, ConversionFormat, HistoryPage } from "./types"
 import { failure } from "./api"
 
 // GET /compressor — lists every compression owned by the authenticated user.
@@ -10,6 +10,44 @@ import { failure } from "./api"
 export async function listCompressions(): Promise<Compression[]> {
     const cookie = (await cookies()).toString()
     const res = await fetch(`${process.env.API_URL}/compressor`, {
+        method: "GET",
+        headers: { cookie },
+        cache: "no-store",
+    })
+    if (!res.ok) throw await failure(res, "Falha ao carregar o histórico.")
+    return res.json()
+}
+
+
+// GET /converter/formats — the converter's format matrix (public, no session).
+// The single source of truth: the web app keeps no copy of it. Cached and
+// revalidated daily; if the API is down at build time the build fails, on
+// purpose, so the UI never offers a pair the API would refuse.
+export async function getConversionFormats(): Promise<ConversionFormat[]> {
+    const res = await fetch(`${process.env.API_URL}/converter/formats`, {
+        method: "GET",
+        next: { revalidate: 86_400 },
+    })
+    if (!res.ok) throw await failure(res, "Falha ao carregar os formatos do conversor.")
+    return res.json()
+}
+
+export interface ListHistoryInput {
+    /** nextCursor of the previous page; omit for the first page. */
+    cursor?: string
+    /** Page size, 1–50 on the API (20 when omitted). */
+    limit?: number
+}
+
+// GET /history — compressions and conversions in one list, newest first,
+// keyset-paginated. Same cookie forwarding as listCompressions.
+export async function listHistory(input: ListHistoryInput = {}): Promise<HistoryPage> {
+    const cookie = (await cookies()).toString()
+    const params = new URLSearchParams()
+    if (input.cursor) params.set("cursor", input.cursor)
+    if (input.limit != null) params.set("limit", String(input.limit))
+    const query = params.size ? `?${params}` : ""
+    const res = await fetch(`${process.env.API_URL}/history${query}`, {
         method: "GET",
         headers: { cookie },
         cache: "no-store",

@@ -8,6 +8,9 @@
     },
     "lint": {
       "tags": ["ci"]
+    },
+    "test": {
+      "tags": ["ci"]
     }
   }
 }
