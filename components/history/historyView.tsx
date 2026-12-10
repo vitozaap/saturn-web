@@ -3,13 +3,14 @@
 import { useState } from "react"
 import { ChevronLeft, ChevronRight, Search } from "lucide-react"
 
-import type { Compression } from "@/lib/types"
+import type { HistoryItem } from "@/lib/types"
 import { Button } from "../ui/button"
 import { Card } from "../ui/card"
 import { Input } from "../ui/input"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select"
 import { Tabs, TabsCount, TabsList, TabsTrigger } from "../ui/tabs"
 import { HistoryEmpty, HistoryNoMatch } from "./emptyState"
-import { FILTERS, type HistoryFilter } from "./helpers"
+import { KIND_FILTERS, STATUS_FILTERS, type KindFilter, type StatusFilter } from "./helpers"
 import { HistoryList } from "./historyList"
 import { HistoryTable } from "./historyTable"
 
@@ -25,23 +26,29 @@ function pageItems(page: number, pages: number): (number | "gap")[] {
 }
 
 /**
- * Filters, search and paging run on the list the server already loaded: no extra API calls.
+ * Tool tabs (Todos / Compressões / Conversões), the "Status:" select, search
+ * and paging all run on the list the server already loaded: no extra API calls.
  * Entrance (design system §8, "lista"): toolbar at 120ms, table at 240ms, after the stats.
  * Any filter, search or page change marks `interacted`: from then on only new rows fade in.
  */
-export function HistoryView({ compressions }: { compressions: Compression[] }) {
-    const [filter, setFilter] = useState<HistoryFilter>("all")
+export function HistoryView({ items }: { items: HistoryItem[] }) {
+    const [kind, setKind] = useState<KindFilter>("all")
+    const [status, setStatus] = useState<StatusFilter>("all")
     const [query, setQuery] = useState("")
     const [page, setPage] = useState(1)
     const [visible, setVisible] = useState(MOBILE_STEP)
     const [interacted, setInteracted] = useState(false)
 
-    if (compressions.length === 0) return <HistoryEmpty className="animate-enter" />
+    if (items.length === 0) return <HistoryEmpty className="animate-enter" />
 
-    const match = FILTERS.find((item) => item.value === filter)!.match
+    const matchKind = KIND_FILTERS.find((option) => option.value === kind)!.match
+    const matchStatus = STATUS_FILTERS.find((option) => option.value === status)!.match
     const needle = query.trim().toLocaleLowerCase("pt-BR")
-    const filtered = compressions.filter(
-        (comp) => match(comp.status) && (!needle || comp.filename.toLocaleLowerCase("pt-BR").includes(needle))
+    const filtered = items.filter(
+        (item) =>
+            matchKind(item) &&
+            matchStatus(item.status) &&
+            (!needle || item.filename.toLocaleLowerCase("pt-BR").includes(needle))
     )
     const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
     const current = Math.min(page, pages)
@@ -62,22 +69,43 @@ export function HistoryView({ compressions }: { compressions: Compression[] }) {
         <div className="flex flex-col gap-4">
             <div className="flex animate-enter flex-col gap-3 [--enter-delay:120ms] md:flex-row md:items-center md:justify-between">
                 <Tabs
-                    value={filter}
+                    value={kind}
                     onValueChange={(value) => {
-                        setFilter(value as HistoryFilter)
+                        setKind(value as KindFilter)
                         reset()
                     }}
                 >
-                    <TabsList aria-label="Filtrar por status">
-                        {FILTERS.map((item) => (
-                            <TabsTrigger key={item.value} value={item.value}>
-                                {item.label}
-                                <TabsCount>{compressions.filter((comp) => item.match(comp.status)).length}</TabsCount>
+                    <TabsList aria-label="Filtrar por ferramenta">
+                        {KIND_FILTERS.map((option) => (
+                            <TabsTrigger key={option.value} value={option.value}>
+                                {option.label}
+                                <TabsCount>{items.filter(option.match).length}</TabsCount>
                             </TabsTrigger>
                         ))}
                     </TabsList>
                 </Tabs>
-                <label className="relative flex items-center md:w-80">
+                <div className="flex items-center gap-2">
+                <Select
+                    value={status}
+                    onValueChange={(value) => {
+                        setStatus(value as StatusFilter)
+                        reset()
+                    }}
+                    items={STATUS_FILTERS.map(({ value, label }) => ({ value, label }))}
+                >
+                    <SelectTrigger aria-label="Filtrar por status" className="shrink-0">
+                        <span className="text-muted-foreground">Status:</span>
+                        <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent align="end" alignItemWithTrigger={false}>
+                        {STATUS_FILTERS.map((option) => (
+                            <SelectItem key={option.value} value={option.value}>
+                                {option.label}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+                <label className="relative flex min-w-0 flex-1 items-center md:w-72 md:flex-none">
                     <span className="sr-only">Buscar pelo nome do arquivo</span>
                     <Search className="pointer-events-none absolute left-[11px] size-4 text-muted-foreground" />
                     <Input
@@ -91,13 +119,15 @@ export function HistoryView({ compressions }: { compressions: Compression[] }) {
                         className="pl-[34px]"
                     />
                 </label>
+                </div>
             </div>
 
             {filtered.length === 0 ? (
                 <HistoryNoMatch
                     className="animate-fade [--fade-duration:200ms]"
                     onClear={() => {
-                        setFilter("all")
+                        setKind("all")
+                        setStatus("all")
                         setQuery("")
                         reset()
                     }}
@@ -105,7 +135,7 @@ export function HistoryView({ compressions }: { compressions: Compression[] }) {
             ) : (
                 <>
                     <Card size="flush" className="hidden animate-enter [--enter-delay:240ms] md:block">
-                        <HistoryTable compressions={pageRows} firstLoad={!interacted} />
+                        <HistoryTable items={pageRows} firstLoad={!interacted} />
                         <div className="flex items-center gap-4 border-t px-4 py-3">
                             <p className="label-mono">
                                 Mostrando {pageRows.length} de {filtered.length}
@@ -144,7 +174,7 @@ export function HistoryView({ compressions }: { compressions: Compression[] }) {
                     </Card>
 
                     <Card size="flush" className="animate-enter [--enter-delay:240ms] md:hidden">
-                        <HistoryList compressions={mobileRows} firstLoad={!interacted} />
+                        <HistoryList items={mobileRows} firstLoad={!interacted} />
                     </Card>
                     <div className="flex animate-enter items-center justify-between gap-3 [--enter-delay:240ms] md:hidden">
                         <p className="label-mono">

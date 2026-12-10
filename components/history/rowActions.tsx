@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { Copy, Download, Ellipsis, LoaderCircle, Trash2 } from "lucide-react"
 
-import type { Compression } from "@/lib/types"
+import type { HistoryItem } from "@/lib/types"
 import {
     AlertDialog,
     AlertDialogAction,
@@ -16,13 +16,13 @@ import {
 } from "../ui/alert-dialog"
 import { Button } from "../ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "../ui/dropdown-menu"
-import type { CompressionActions } from "./useCompressionActions"
+import type { HistoryActions } from "./useHistoryActions"
 
 /** Download (only when ready) + the "more" menu: copy link and delete with confirmation. */
-export function RowActions({ comp, actions }: { comp: Compression; actions: CompressionActions }) {
+export function RowActions({ item, actions }: { item: HistoryItem; actions: HistoryActions }) {
     const [confirming, setConfirming] = useState(false)
-    const downloadable = comp.status === "COMPLETED"
-    const busy = comp.status === "PROCESSING" || comp.status === "QUEUED" || actions.isDeleting
+    const downloadable = item.status === "COMPLETED"
+    const busy = item.status === "PROCESSING" || item.status === "QUEUED" || actions.isDeleting
     const deleting = actions.isDeleting
 
     return (
@@ -32,7 +32,7 @@ export function RowActions({ comp, actions }: { comp: Compression; actions: Comp
                     variant="ghost"
                     size="icon-sm"
                     className="max-md:size-11"
-                    aria-label={actions.isRequestingLink ? `Gerando o link de ${comp.filename}` : `Baixar ${comp.filename}`}
+                    aria-label={actions.isRequestingLink ? `Gerando o link de ${item.filename}` : `Baixar ${item.filename}`}
                     aria-busy={actions.isRequestingLink}
                     disabled={actions.isRequestingLink}
                     onClick={() => actions.download()}
@@ -42,7 +42,7 @@ export function RowActions({ comp, actions }: { comp: Compression; actions: Comp
             )}
             <DropdownMenu>
                 <DropdownMenuTrigger
-                    render={<Button variant="ghost" size="icon-sm" className="max-md:size-11" aria-label={`Mais ações para ${comp.filename}`} />}
+                    render={<Button variant="ghost" size="icon-sm" className="max-md:size-11" aria-label={`Mais ações para ${item.filename}`} />}
                 >
                     <Ellipsis />
                 </DropdownMenuTrigger>
@@ -62,9 +62,10 @@ export function RowActions({ comp, actions }: { comp: Compression; actions: Comp
             <AlertDialog open={confirming} onOpenChange={(open) => !deleting && setConfirming(open)}>
                 <AlertDialogContent>
                     <AlertDialogHeader>
-                        <AlertDialogTitle>Excluir este vídeo?</AlertDialogTitle>
+                        <AlertDialogTitle>Excluir este arquivo?</AlertDialogTitle>
                         <AlertDialogDescription>
-                            {comp.filename} sai do seu histórico e o arquivo comprimido é apagado. Não dá pra desfazer.
+                            {item.filename} sai do seu histórico e o arquivo{" "}
+                            {item.kind === "CONVERSION" ? "convertido" : "comprimido"} é apagado. Não dá pra desfazer.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>

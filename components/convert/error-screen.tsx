@@ -1,17 +1,19 @@
 "use client"
 
 import { useState } from "react"
-import { ArrowLeftRight, Check, CircleAlert, Copy, RefreshCw, RotateCcw, Upload } from "lucide-react"
+import Link from "next/link"
+import { ArrowLeftRight, Check, CircleAlert, Copy, History, RefreshCw, RotateCcw, Upload } from "lucide-react"
 
 import { FileSummary } from "@/components/tool/file-summary"
 import { FocusTitle } from "@/components/tool/focus-title"
 import { ToolHero } from "@/components/tool/tool-layout"
 import { Alert, AlertContent, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { describeFailure, type ErrorAction } from "@/lib/convert/errors"
 import { formatBytes } from "@/lib/format"
 import type { DetectedFile } from "@/lib/media"
+import { useIsRegistered } from "@/lib/useIsRegistered"
 import { touchTarget } from "@/lib/utils"
 import { ConverterContext } from "./converter-context"
 
@@ -84,6 +86,9 @@ export function ErrorCard({
     const actorRef = ConverterContext.useActorRef()
     const jobId = ConverterContext.useSelector((snapshot) => snapshot.context.jobId)
     const copy = useFailureCopy()
+    const { isRegistered } = useIsRegistered()
+    // Lost tracking: the job may have finished; with an account it shows up in the history.
+    const offerHistory = copy.primary.action === "resume" && isRegistered
 
     const run = (action: ErrorAction) => {
         if (action === "retry") actorRef.send({ type: "RETRY" })
@@ -112,11 +117,18 @@ export function ErrorCard({
                     {ICON[copy.primary.action]}
                     {copy.primary.label}
                 </Button>
-                {copy.offerAnotherFile && (
-                    <Button variant="outline" size="lg" onClick={onChooseAnother}>
-                        <Upload />
-                        Escolher outro arquivo
-                    </Button>
+                {offerHistory ? (
+                    <Link href="/history" className={buttonVariants({ variant: "outline", size: "lg" })}>
+                        <History />
+                        Ver no histórico
+                    </Link>
+                ) : (
+                    copy.offerAnotherFile && (
+                        <Button variant="outline" size="lg" onClick={onChooseAnother}>
+                            <Upload />
+                            Escolher outro arquivo
+                        </Button>
+                    )
                 )}
             </div>
             {jobId && (

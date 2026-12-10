@@ -93,7 +93,7 @@ function SignedInActions({ user, showNew }: { user: NavUser; showNew: boolean })
             {showNew && (
                 <Link href="/" className={buttonVariants({ size: "sm" })}>
                     <Plus />
-                    Novo vídeo
+                    Novo arquivo
                 </Link>
             )}
             <DropdownMenu>
