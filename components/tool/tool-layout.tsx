@@ -44,6 +44,8 @@ type ToolHeroProps = {
     eyebrowTone?: "default" | "destructive"
     title: React.ReactNode
     lead?: React.ReactNode
+    /** E.g. `max-md:hidden` where a phone frame drops the lead. */
+    leadClassName?: string
     children?: React.ReactNode
     /** First load: eyebrow, title, lead and the extra content rise 0/120/240/360ms. */
     enter?: boolean
@@ -51,7 +53,16 @@ type ToolHeroProps = {
 }
 
 /** Eyebrow → title → lead → extra content, with the vertical rhythm of §3.6. */
-export function ToolHero({ eyebrow, eyebrowTone = "default", title, lead, children, enter = true, className }: ToolHeroProps) {
+export function ToolHero({
+    eyebrow,
+    eyebrowTone = "default",
+    title,
+    lead,
+    leadClassName,
+    children,
+    enter = true,
+    className,
+}: ToolHeroProps) {
     return (
         <div className={cn("min-w-0 lg:pt-5", enter && "stagger", className)}>
             <p className={cn("label-mono", eyebrowTone === "destructive" && "text-destructive")}>{eyebrow}</p>
@@ -59,7 +70,12 @@ export function ToolHero({ eyebrow, eyebrowTone = "default", title, lead, childr
                 {title}
             </h1>
             {lead && (
-                <p className="mt-4 max-w-[390px] text-lg leading-normal tracking-[-0.01em] text-pretty text-muted-foreground md:mt-[22px]">
+                <p
+                    className={cn(
+                        "mt-4 max-w-[390px] text-lg leading-normal tracking-[-0.01em] text-pretty text-muted-foreground md:mt-[22px]",
+                        leadClassName
+                    )}
+                >
                     {lead}
                 </p>
             )}

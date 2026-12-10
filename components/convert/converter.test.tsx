@@ -10,6 +10,8 @@ vi.mock("@/lib/hooks/use-probe", () => ({ useProbe: () => ({}) }))
 
 import { Converter } from "./converter"
 
+// A minimal MP4 header ("ftyp isom") file-type recognizes.
+const MP4 = new Uint8Array([0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d, 0, 0, 2, 0, 0x69, 0x73, 0x6f, 0x6d, 0x69, 0x73, 0x6f, 0x32, ...new Array(32).fill(0)])
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0x0d, 0x49, 0x48, 0x44, 0x52, ...new Array(32).fill(0)])
 
 function input() {
@@ -38,5 +40,31 @@ describe("Converter (C01 → C02)", () => {
         await user.click(screen.getByRole("button", { name: "Trocar" }))
         expect(await screen.findByText("Converter · vídeo e imagem")).toBeInTheDocument()
         expect(screen.queryByRole("alert")).toBeNull()
+    })
+
+    it("C02 pre-selects the recommended target, never offers the source, and submits the choice", async () => {
+        const onSubmit = vi.fn()
+        const user = userEvent.setup({ applyAccept: false })
+        render(<Converter matrix={FORMATS_FIXTURE} onSubmit={onSubmit} />)
+
+        await user.upload(input(), new File([MP4], "entrevista.mov", { type: "video/quicktime" }))
+        expect(await screen.findByText("Passo 1 de 3 · vídeo detectado")).toBeInTheDocument()
+        expect(screen.getByText("7 formatos compatíveis")).toBeInTheDocument()
+        expect(screen.queryByRole("radio", { name: /^MOV/ })).toBeNull()
+        expect(screen.getByRole("radio", { name: /^MP4/ })).toHaveAttribute("aria-checked", "true")
+        expect(screen.getAllByText("Ideal")).toHaveLength(1)
+
+        await user.click(screen.getByRole("radio", { name: /^GIF/ }))
+        // Desktop and phone CTAs are both in the DOM (one hidden by CSS).
+        const [cta] = screen.getAllByRole("button", { name: "Converter para GIF" })
+        await user.click(cta)
+        expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ format: "MOV" }), "GIF")
+    })
+
+    it("a [par] page pre-selects its target when the detected source matches", async () => {
+        const user = userEvent.setup({ applyAccept: false })
+        render(<Converter matrix={FORMATS_FIXTURE} initialPair={{ from: "MOV", to: "MP3" }} />)
+        await user.upload(input(), new File([MP4], "entrevista.mov", { type: "video/quicktime" }))
+        expect(await screen.findByRole("radio", { name: /^MP3/ })).toHaveAttribute("aria-checked", "true")
     })
 })
