@@ -31,7 +31,8 @@ export function Readout({ value, placeholder, legend, tone = "default", stale = 
                         )}
                     >
                         {rounded}
-                        <span className="text-muted-foreground">%</span>
+                        {/* D-12: stale number in muted-foreground (5,3:1); the decorative unit drops to ring. */}
+                        <span className={stale ? "text-ring" : "text-muted-foreground"}>%</span>
                     </p>
                 )}
                 {legend && <p className="label-mono pb-1 text-right">{legend}</p>}

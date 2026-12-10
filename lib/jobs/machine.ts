@@ -146,6 +146,15 @@ export function createJobMachine<TJob, TParams>(config: JobMachineConfig<TJob, T
         return () => controller.abort()
     })
 
+    // While reconnecting: the browser says the network is back → try now,
+    // instead of waiting for EventSource's own retry.
+    const watchOnline = fromCallback<Events>(({ sendBack }) => {
+        if (typeof window === "undefined") return
+        const onOnline = () => sendBack({ type: "RECONNECT" })
+        window.addEventListener("online", onOnline)
+        return () => window.removeEventListener("online", onOnline)
+    })
+
     const streamJob = fromCallback<Events, { jobId: string }>(({ sendBack, input }) => {
         const stream = api.stream(input.jobId)
         let done = false
@@ -168,7 +177,7 @@ export function createJobMachine<TJob, TParams>(config: JobMachineConfig<TJob, T
             events: {} as Events,
             emitted: {} as JobEmitted,
         },
-        actors: { createJob, uploadFile, confirmUpload, streamJob, download },
+        actors: { createJob, uploadFile, confirmUpload, streamJob, download, watchOnline },
         actions: {
             // Entry of `idle`: wipes every field.
             resetAll: assign(() => initialContext()),
@@ -203,6 +212,9 @@ export function createJobMachine<TJob, TParams>(config: JobMachineConfig<TJob, T
             reconnectWindow: RECONNECT_WINDOW_MS,
         },
         guards: {
+            // Offline, the screen promises to update by itself: never give up.
+            // Online and still failing means the server side is the problem.
+            isOnline: () => typeof navigator === "undefined" || navigator.onLine !== false,
             isCompleted: ({ event }) => event.type === "STATUS" && event.status === "COMPLETED",
             isFailed: ({ event }) => event.type === "STATUS" && (event.status === "FAILED" || event.status === "EXPIRED"),
         },
@@ -297,6 +309,7 @@ export function createJobMachine<TJob, TParams>(config: JobMachineConfig<TJob, T
                         on: { STREAM_ERROR: "reconnecting" },
                     },
                     reconnecting: {
+                        invoke: { src: "watchOnline" },
                         on: {
                             // Internal on purpose: EventSource fires onerror on every failed
                             // retry. With a target, each one would re-enter and restart the timer.
@@ -307,7 +320,10 @@ export function createJobMachine<TJob, TParams>(config: JobMachineConfig<TJob, T
                             RECONNECT: { target: "#job.processing", reenter: true },
                         },
                         after: {
-                            reconnectWindow: { target: "#job.error", actions: "storeStreamError" },
+                            // Offline when the window ends: stay. The `online` event
+                            // (watchOnline) or "Tentar agora" re-enters `processing`, and
+                            // a new failure starts a new window.
+                            reconnectWindow: { guard: "isOnline", target: "#job.error", actions: "storeStreamError" },
                         },
                     },
                 },
