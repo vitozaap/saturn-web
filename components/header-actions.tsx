@@ -46,6 +46,24 @@ export function HeaderNav({ user }: { user: NavUser | undefined }) {
     )
 }
 
+/**
+ * Phones: the tools in a second header row, always in view (the desktop nav
+ * is hidden there, and the signed-in header has no menu to reach them).
+ */
+export function MobileToolNav({ user }: { user: NavUser | undefined }) {
+    const path = usePathname()
+    if (AUTH_PATHS.includes(path)) return null
+    return (
+        <nav aria-label="Ferramentas" className="flex h-11 items-center gap-1 overflow-x-auto border-t px-2.5 md:hidden">
+            {navPages(isSignedIn(user)).map(({ href, label }) => (
+                <NavLink key={href} href={href} className="h-9 px-3">
+                    {label}
+                </NavLink>
+            ))}
+        </nav>
+    )
+}
+
 export function HeaderActions({ user }: { user: NavUser | undefined }) {
     const path = usePathname()
     const signedIn = isSignedIn(user)
@@ -149,7 +167,7 @@ function MobileMenu() {
             <SheetContent side="bottom" showCloseButton={false}>
                 <SheetTitle className="sr-only">Menu</SheetTitle>
                 <nav aria-label="Menu" className="flex flex-col gap-1">
-                    {[...navPages(false), ...INFO_PAGES].map(({ href, label }) => (
+                    {INFO_PAGES.map(({ href, label }) => (
                         <SheetClose
                             key={href}
                             nativeButton={false}
