@@ -168,7 +168,7 @@ export function ConvertingHero({ enter, detected }: { enter: boolean; detected: 
             lead={lead}
         >
             {phase === "sending" ? (
-                <Alert className="mt-9 hidden max-w-[440px] lg:flex">
+                <Alert className="mt-9 hidden max-w-[440px] @4xl:flex">
                     <AppWindow />
                     <AlertContent>
                         <AlertTitle>Deixe esta aba aberta</AlertTitle>
@@ -179,7 +179,7 @@ export function ConvertingHero({ enter, detected }: { enter: boolean; detected: 
                     </AlertContent>
                 </Alert>
             ) : phase !== "reconnecting" ? (
-                <Alert className="mt-9 hidden max-w-[440px] animate-fade lg:flex">
+                <Alert className="mt-9 hidden max-w-[440px] animate-fade @4xl:flex">
                     <Info />
                     <AlertContent>
                         <AlertTitle>Pode trocar de aba</AlertTitle>
@@ -190,7 +190,7 @@ export function ConvertingHero({ enter, detected }: { enter: boolean; detected: 
                 </Alert>
             ) : (
                 // C04.1 mobile: the Alert comes before the card, i.e. at the end of the hero.
-                <ReconnectAlert className="mt-6 lg:hidden" />
+                <ReconnectAlert className="mt-6 @4xl:hidden" />
             )}
         </ToolHero>
     )
@@ -262,7 +262,7 @@ export function ConvertingCard({ detected, probe }: { detected: DetectedFile; pr
     return (
         <div className="flex flex-col">
             {phase === "reconnecting" && (
-                <div className="hidden px-6 pt-6 lg:block">
+                <div className="hidden px-6 pt-6 @4xl:block">
                     <ReconnectAlert />
                 </div>
             )}
@@ -294,7 +294,7 @@ export function ConvertingAfter({ className }: { className?: string }) {
     const phase = usePhase()
     if (phase === "reconnecting") return null
     return (
-        <div className={cn("lg:hidden", className)}>
+        <div className={cn("@4xl:hidden", className)}>
             {phase === "sending" ? (
                 <Alert>
                     <AppWindow />

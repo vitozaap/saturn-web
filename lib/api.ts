@@ -117,7 +117,7 @@ export async function requestDownload(input: RequestDownloadInput): Promise<stri
     return res.text()
 }
 
-// DELETE /compressor/:id lives in app/history/actions.ts instead: it runs as a
+// DELETE /compressor/:id lives in app/(app)/history/actions.ts instead: it runs as a
 // Server Action so it can revalidatePath("/history") and refresh the list.
 
 // ── Converter ────────────────────────────────────────────────────────────────

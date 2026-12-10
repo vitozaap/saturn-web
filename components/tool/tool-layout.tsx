@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils"
 
 /**
- * Two columns from lg: the hero on the left, the tool card on the right.
+ * Two columns once AppMain is 896px wide (@4xl): the hero on the left, the tool card on the right.
  * One column below, hero first.
  *
  * `enter` (first load, design system §8): the card column rises at 240ms, in step
@@ -21,7 +21,7 @@ export function ToolLayout({
     return (
         <section
             className={cn(
-                "grid items-start gap-6 px-4 pt-8 pb-10 md:px-gutter lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-14 lg:pt-[72px] lg:pb-[88px]",
+                "grid items-start gap-6 px-4 pt-8 pb-10 md:px-gutter @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] @4xl:gap-14 @4xl:pt-[72px] @4xl:pb-[88px]",
                 className
             )}
         >
@@ -29,7 +29,7 @@ export function ToolLayout({
             <div
                 className={cn(
                     "flex min-w-0 flex-col gap-4",
-                    enter && "animate-enter [--enter-delay:240ms] max-lg:[--enter-delay:330ms]"
+                    enter && "animate-enter [--enter-delay:240ms] @max-4xl:[--enter-delay:330ms]"
                 )}
             >
                 {children}
@@ -70,7 +70,7 @@ export function ToolHero({
     className,
 }: ToolHeroProps) {
     return (
-        <div className={cn("min-w-0 lg:pt-5", enter && "stagger", className)}>
+        <div className={cn("min-w-0 @4xl:pt-5", enter && "stagger", className)}>
             <p className={cn("label-mono", eyebrowTone === "destructive" && "text-destructive")}>{eyebrow}</p>
             <h1
                 tabIndex={focusable ? -1 : undefined}

@@ -81,7 +81,7 @@ export function ChooseHero({ enter, detected, targets }: { enter: boolean; detec
             leadClassName="max-md:hidden"
         >
             {targets.includes(recommended) && (
-                <Alert variant="muted" className="mt-9 hidden max-w-[440px] lg:flex">
+                <Alert variant="muted" className="mt-9 hidden max-w-[440px] @4xl:flex">
                     <Info />
                     <AlertContent>
                         <AlertTitle>{hint.title}</AlertTitle>

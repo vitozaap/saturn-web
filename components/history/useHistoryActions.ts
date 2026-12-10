@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react"
 import { toast } from "sonner"
 
-import { deleteHistoryItemAction } from "@/app/history/actions"
+import { deleteHistoryItemAction } from "@/app/(app)/history/actions"
 import { requestConversionDownload, requestDownload } from "@/lib/api"
 import { truncateFilename } from "@/lib/format"
 import type { HistoryItem } from "@/lib/types"

@@ -44,7 +44,7 @@ export default function Formats() {
                         lead="Os formatos de vídeo mais comuns, até 500 MB. Hoje o resultado sai no mesmo formato que entrou, só que mais leve."
                     >
                         {/* On phones the stats sit right under the lead, without the rule. */}
-                        <div className="mt-6 flex gap-8 lg:mt-10 lg:gap-10 lg:border-t lg:pt-6">
+                        <div className="mt-6 flex gap-8 @4xl:mt-10 @4xl:gap-10 @4xl:border-t @4xl:pt-6">
                             <Stat
                                 className="p-0 md:p-0"
                                 label="Tamanho máximo"
@@ -115,7 +115,7 @@ export default function Formats() {
 
             <section
                 aria-labelledby="imagens"
-                className="grid gap-5 border-t px-4 pt-10 pb-12 md:px-gutter md:pt-14 md:pb-[72px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-14"
+                className="grid gap-5 border-t px-4 pt-10 pb-12 md:px-gutter md:pt-14 md:pb-[72px] @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] @4xl:gap-14"
             >
                 <div>
                     <p className="label-mono">No conversor</p>
@@ -133,7 +133,7 @@ export default function Formats() {
                         de um formato para outro. Comprimir e redimensionar fotos chegam em breve.
                     </p>
                 </div>
-                <ul aria-label="Formatos de imagem" className="flex flex-wrap content-start gap-2 lg:pt-[30px]">
+                <ul aria-label="Formatos de imagem" className="flex flex-wrap content-start gap-2 @4xl:pt-[30px]">
                     {IMAGE_FORMATS.map((ext) => (
                         <li key={ext}>
                             <Badge variant="outline">{ext}</Badge>

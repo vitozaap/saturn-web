@@ -1,5 +1,5 @@
 import Link from "next/link"
-import type { LucideIcon } from "lucide-react"
+import type { LucideProps } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
@@ -17,14 +17,17 @@ const activeClass =
 const disabledClass = "cursor-not-allowed text-muted-foreground/70 hover:bg-transparent hover:text-muted-foreground/70"
 
 type SidebarItemProps = {
-    icon: LucideIcon
+    icon: React.ComponentType<LucideProps>
     label: React.ReactNode
     /** Mono count on the right; on a disabled item, a small tag ("em breve", "faça login"). */
     badge?: string
     active?: boolean
     disabled?: boolean
     className?: string
-} & ({ href: string; onClick?: never } | { href?: never; onClick: () => void })
+    /** A link to a page, or (without href) a button running onClick. */
+    href?: string
+    onClick?: () => void
+}
 
 export function SidebarItem({ icon: Icon, label, badge, active, disabled, href, onClick, className }: SidebarItemProps) {
     const content = (

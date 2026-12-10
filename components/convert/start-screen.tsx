@@ -91,14 +91,14 @@ export function StartHero({ enter, intro }: { enter: boolean; intro?: PairIntro 
                 "Envie um vídeo ou uma foto. O Proteu reconhece o arquivo e mostra só os formatos que funcionam com ele."
             }
         >
-            <LoginNote className="mt-9 hidden lg:block" />
+            <LoginNote className="mt-9 hidden @4xl:block" />
         </ToolHero>
     )
 }
 
 /** C01, below the card on phones and tablets: the sign-in note. */
 export function StartAfter({ className }: { className?: string }) {
-    return <LoginNote className={cn("lg:hidden", className)} />
+    return <LoginNote className={cn("@4xl:hidden", className)} />
 }
 
 /**

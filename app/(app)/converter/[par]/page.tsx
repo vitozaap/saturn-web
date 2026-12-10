@@ -79,7 +79,7 @@ export default async function ConverterPairPage({ params }: Props) {
             />
             <section
                 aria-labelledby="perguntas"
-                className="grid gap-6 border-t px-4 pt-10 pb-12 md:px-gutter md:pt-14 md:pb-[72px] lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-14"
+                className="grid gap-6 border-t px-4 pt-10 pb-12 md:px-gutter md:pt-14 md:pb-[72px] @4xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] @4xl:gap-14"
             >
                 <div>
                     <p className="label-mono">Perguntas</p>
