@@ -177,6 +177,29 @@ describe("createJobMachine", () => {
         expect(actor.getSnapshot().context).toMatchObject({ error: "stream lost", failedStep: "processing" })
     })
 
+    it("never gives up while the browser is offline, and reconnects on `online`", async () => {
+        const onLine = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false)
+        const { actor, io } = await toProcessing()
+        io.stream!({ type: "STREAM_ERROR" })
+
+        await vi.advanceTimersByTimeAsync(RECONNECT_WINDOW_MS * 4)
+        expect(actor.getSnapshot().value).toEqual({ processing: "reconnecting" })
+
+        onLine.mockReturnValue(true)
+        window.dispatchEvent(new Event("online"))
+        expect(io.streamsOpened).toBe(2)
+        expect(actor.getSnapshot().value).toEqual({ processing: "streaming" })
+        // The first event of the new stream is the current state: a COMPLETED missed while offline is recovered.
+        io.stream!({ type: "STATUS", status: "COMPLETED", progress: null, job: { id: "job-1", outputSize: "1" } })
+        expect(actor.getSnapshot().value).toBe("completed")
+    })
+
+    it("ignores `online` when the stream is healthy", async () => {
+        const { io } = await toProcessing()
+        window.dispatchEvent(new Event("online"))
+        expect(io.streamsOpened).toBe(1)
+    })
+
     it("RECONNECT reopens the stream and restarts the window", async () => {
         const { actor, io } = await toProcessing()
         io.stream!({ type: "STREAM_ERROR" })

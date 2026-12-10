@@ -1,6 +1,7 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
+import { toast } from "sonner"
 
 import { ScreenSwap } from "@/components/tool/screen-swap"
 import { defaultTarget, targetsFor, type FormatPairValue } from "@/lib/convert/formats"
@@ -8,7 +9,12 @@ import { describeProblem, type ProblemCopy } from "@/lib/convert/problems"
 import { useProbe } from "@/lib/hooks/use-probe"
 import { detectFile, type DetectedFile } from "@/lib/media"
 import type { ConversionFormat, MediaFormat } from "@/lib/types"
+import type { converterMachine } from "@/lib/convert/machine"
 import { ChooseAfter, ChooseCard, ChooseHero } from "./choose-screen"
+import { ConverterContext } from "./converter-context"
+import { ConvertingAfter, ConvertingCard, ConvertingHero } from "./converting-screen"
+import { ErrorCard, ErrorHero } from "./error-screen"
+import { ResultCard, ResultHero } from "./result-screen"
 import { StartAfter, StartCard, StartHero } from "./start-screen"
 
 /** Before the upload: C01 (with the last refusal, if any) or C02 for a detected file. */
@@ -16,23 +22,69 @@ type Selection =
     | { step: "start"; problem: ProblemCopy | null }
     | { step: "choosing"; detected: DetectedFile; target: MediaFormat | null }
 
-/**
- * The converter page's client root. One file at a time: C01 detects the file
- * (lib/media.ts) and only a valid one reaches C02. States are one page, not
- * routes: a File is not serializable, and ScreenSwap needs the layout mounted.
- */
-export function Converter({
-    matrix,
-    initialPair = null,
-    onSubmit,
-}: {
+type JobScreen = "idle" | "progress" | "result" | "error"
+
+/** Sending and converting are ONE screen: only the legend and the bar's tone change between them (plan §5). */
+function jobScreenFor(value: unknown): JobScreen {
+    if (typeof value === "object" && value !== null && "processing" in value) return "progress"
+    switch (value) {
+        case "creating":
+        case "uploading":
+        case "confirming":
+            return "progress"
+        case "completed":
+        case "downloading":
+            return "result"
+        case "error":
+            return "error"
+        default:
+            return "idle"
+    }
+}
+
+/** The machine's emitted events: the download URL and failures to toast. */
+function EmittedEventsBridge() {
+    const actorRef = ConverterContext.useActorRef()
+    useEffect(() => {
+        const subs = [
+            actorRef.on("notify", ({ message }) => toast.error(message)),
+            actorRef.on("download", ({ url }) => {
+                window.location.href = url
+            }),
+        ]
+        return () => subs.forEach((sub) => sub.unsubscribe())
+    }, [actorRef])
+    return null
+}
+
+type ConverterProps = {
     /** GET /converter/formats, fetched on the server. */
     matrix: ConversionFormat[]
     /** A /converter/[par] page's pair: pre-selects the target on C02 when the detected source matches. */
     initialPair?: FormatPairValue | null
-    /** Temporary seam until the job machine is wired (plan phase 4). */
-    onSubmit?: (detected: DetectedFile, target: MediaFormat) => void
-}) {
+    /** Tests only: the machine with fake actors. */
+    logic?: typeof converterMachine
+}
+
+/**
+ * The converter page's client root. One file at a time: C01 detects the file
+ * (lib/media.ts), C02 picks the destination, then the shared job machine
+ * (lib/convert/machine.ts) runs upload → conversion → result. States are one
+ * page, not routes: a File is not serializable, and ScreenSwap needs the
+ * layout mounted. Leaving the page stops the actor, which aborts an upload.
+ */
+export function Converter({ logic, ...props }: ConverterProps) {
+    return (
+        <ConverterContext.Provider logic={logic}>
+            <EmittedEventsBridge />
+            <ConverterScreens {...props} />
+        </ConverterContext.Provider>
+    )
+}
+
+function ConverterScreens({ matrix, initialPair = null }: Omit<ConverterProps, "logic">) {
+    const actorRef = ConverterContext.useActorRef()
+    const jobScreen = ConverterContext.useSelector((snapshot) => jobScreenFor(snapshot.value))
     const [selection, setSelection] = useState<Selection>({ step: "start", problem: null })
     const [busy, setBusy] = useState(false)
     // Only the latest drop wins if the user drops again while one is being read.
@@ -74,47 +126,99 @@ export function Converter({
         setSelection((current) => (current.step === "choosing" ? { ...current, target } : current))
 
     const submit = () => {
-        if (selection.step === "choosing" && selection.target) onSubmit?.(selection.detected, selection.target)
+        if (selection.step !== "choosing" || !selection.target) return
+        actorRef.send({
+            type: "SUBMIT",
+            file: selection.detected.file,
+            params: { target: selection.target, contentType: selection.detected.contentType },
+        })
     }
+
+    // "Converter outro" / "Escolher outro arquivo": back to a blank C01.
+    const startOver = () => {
+        actorRef.send({ type: "RESET" })
+        backToStart()
+    }
+
+    const screen = jobScreen !== "idle" && detected ? jobScreen : selection.step
+
+    const hero = (enter: boolean) => {
+        switch (screen) {
+            case "start":
+                return <StartHero enter={enter} matrix={matrix} />
+            case "choosing":
+                return <ChooseHero enter={enter} detected={detected!} targets={targets} />
+            case "progress":
+                return <ConvertingHero enter={enter} detected={detected!} />
+            case "result":
+                return <ResultHero enter={enter} />
+            case "error":
+                return <ErrorHero enter={enter} detected={detected!} />
+        }
+    }
+
+    const after = (className: string | undefined) => {
+        switch (screen) {
+            case "start":
+                return <StartAfter matrix={matrix} className={className} />
+            case "choosing":
+                return (
+                    <ChooseAfter
+                        target={selection.step === "choosing" ? selection.target : null}
+                        onSubmit={submit}
+                        className={className}
+                    />
+                )
+            case "progress":
+                return <ConvertingAfter className={className} />
+            default:
+                return null
+        }
+    }
+
+    const content = (() => {
+        switch (screen) {
+            case "start":
+                return (
+                    <StartCard
+                        matrix={matrix}
+                        problem={selection.step === "start" ? selection.problem : null}
+                        busy={busy}
+                        onFiles={onFiles}
+                        onPickerError={onPickerError}
+                    />
+                )
+            case "choosing":
+                return (
+                    <ChooseCard
+                        detected={detected!}
+                        probe={probe}
+                        targets={targets}
+                        target={selection.step === "choosing" ? selection.target : null}
+                        onTargetChange={setTarget}
+                        onChangeFile={backToStart}
+                        onSubmit={submit}
+                    />
+                )
+            case "progress":
+                return <ConvertingCard detected={detected!} probe={probe} />
+            case "result":
+                return <ResultCard onConvertAnother={startOver} />
+            case "error":
+                return <ErrorCard onChooseAnother={startOver} />
+        }
+    })()
 
     return (
         <ScreenSwap
-            screen={selection.step}
-            hero={(enter) =>
-                selection.step === "start" ? (
-                    <StartHero enter={enter} matrix={matrix} />
-                ) : (
-                    <ChooseHero enter={enter} detected={selection.detected} targets={targets} />
-                )
-            }
-            after={(className) =>
-                selection.step === "start" ? (
-                    <StartAfter matrix={matrix} className={className} />
-                ) : (
-                    <ChooseAfter target={selection.target} onSubmit={submit} className={className} />
-                )
-            }
-            cardClassName={selection.step === "choosing" ? "max-md:data-[size=default]:p-0" : undefined}
+            screen={screen}
+            hero={hero}
+            after={after}
+            cardSize={screen === "progress" ? "flush" : "default"}
+            // C02 on phones: flush card (the attribute selector outranks a plain max-md:p-0).
+            cardClassName={screen === "choosing" ? "max-md:data-[size=default]:p-0" : undefined}
         >
-            {selection.step === "start" ? (
-                <StartCard
-                    matrix={matrix}
-                    problem={selection.problem}
-                    busy={busy}
-                    onFiles={onFiles}
-                    onPickerError={onPickerError}
-                />
-            ) : (
-                <ChooseCard
-                    detected={selection.detected}
-                    probe={probe}
-                    targets={targets}
-                    target={selection.target}
-                    onTargetChange={setTarget}
-                    onChangeFile={backToStart}
-                    onSubmit={submit}
-                />
-            )}
+            {content}
         </ScreenSwap>
     )
 }

@@ -42,6 +42,7 @@ não expressa:
 | `machine.ts` | `createJobMachine`: tipos, atores, ações, guardas e estados |
 | `machine.test.ts` | testes da máquina genérica e da instância da compressão |
 | `components/compress/upload/uploader/machine/index.ts` | `uploaderMachine`, a instância da compressão |
+| `lib/convert/machine.ts` | `converterMachine`, a instância do conversor (sem `CANCEL`) |
 
 Tudo mora num arquivo só porque os tipos são genéricos (`TJob`, `TParams`): ações e
 estados precisam ser criados dentro da fábrica para enxergar os tipos da ferramenta.
@@ -134,7 +135,8 @@ processing                                 [invoke streamJob]
  │   streaming     ─ STREAM_ERROR ─→ reconnecting
  │   reconnecting  ─ STREAM_ERROR (interno)
  │                 ├─ RECONNECT ─→ processing (reenter: novo EventSource)
- │                 └─ after reconnectWindow (15s) ─→ #job.error
+ │                 ├─ online (watchOnline) ─→ RECONNECT
+│                 └─ after reconnectWindow (15s), se online ─→ #job.error
  ├─ STATUS(COMPLETED)        ─→ completed      [storeResult]
  ├─ STATUS(FAILED|EXPIRED)   ─→ error          [storeStatusError]
  └─ STATUS(outros)           ─→ .streaming     [storeStreamProgress] (interno ao pai)
@@ -202,6 +204,7 @@ na máquina.
 | `confirmUpload` | `fromPromise` | `api.confirm` |
 | `streamJob` | `fromCallback` | `api.stream` + `api.parseEvent` |
 | `download` | `fromPromise` | `api.download` |
+| `watchOnline` | `fromCallback` | evento `online` da `window` → `RECONNECT` (invocado em `reconnecting`) |
 
 Regra de escolha: **reporta mais de uma vez?** Sim → `fromCallback`, que fala por
 `sendBack`. Não → `fromPromise`, que fala por `return` / `throw`.
@@ -319,8 +322,14 @@ máquina **nunca** desistiria.
 - `RECONNECT` ("Tentar agora") reentra `processing` com `reenter: true`: o ator invocado
   para (fecha o `EventSource` velho) e começa de novo. O primeiro evento do stream novo é o
   estado atual, então nada se perde; o timer de 15s também recomeça.
-- 15s sem nada (`reconnectWindow`, `RECONNECT_WINDOW_MS`) → `#job.error`. O alvo é absoluto
-  porque, de dentro de um filho, `"error"` procuraria um irmão dentro de `processing`.
+- 15s sem nada (`reconnectWindow`, `RECONNECT_WINDOW_MS`) → `#job.error`, **só se o navegador
+  estiver online** (guarda `isOnline`, `navigator.onLine`). Offline, a tela promete "atualiza
+  sozinha" e espera indefinidamente; online e ainda falhando por 15s, o problema é do servidor.
+  O alvo é absoluto porque, de dentro de um filho, `"error"` procuraria um irmão dentro de
+  `processing`.
+- `reconnecting` invoca `watchOnline`, que escuta o evento `online` da `window` e manda
+  `RECONNECT`: a volta da rede reabre o stream na hora, sem esperar o retry do `EventSource`.
+  Se o stream novo falhar, o `STREAM_ERROR` volta a `reconnecting` e abre uma janela nova.
 
 `EXPIRED` precisa de ramo próprio no `STATUS`: a API **não** o considera terminal, então o
 stream não fecha sozinho nesse caso — quem sai de `processing` é a máquina.

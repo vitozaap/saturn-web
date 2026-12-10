@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from "vitest"
-import { render, screen } from "@testing-library/react"
+import { act, render, screen, waitFor } from "@testing-library/react"
+import { fromCallback, fromPromise } from "xstate"
 import userEvent from "@testing-library/user-event"
 
 import { FORMATS_FIXTURE } from "@/lib/convert/fixtures/formats"
+import { converterMachine } from "@/lib/convert/machine"
 
 vi.mock("@/lib/useIsRegistered", () => ({ useIsRegistered: () => ({ isRegistered: false, pending: false }) }))
 // The browser's decoders are not in jsdom; the probe is covered by the e2e run.
@@ -42,23 +44,64 @@ describe("Converter (C01 → C02)", () => {
         expect(screen.queryByRole("alert")).toBeNull()
     })
 
-    it("C02 pre-selects the recommended target, never offers the source, and submits the choice", async () => {
-        const onSubmit = vi.fn()
+    it("runs C02 → upload → conversion → result → Converter outro", async () => {
+        const created: unknown[] = []
+        let upload: ((event: unknown) => void) | null = null
+        let stream: ((event: unknown) => void) | null = null
+        const logic = converterMachine.provide({
+            actors: {
+                createJob: fromPromise(async ({ input }) => {
+                    created.push(input.params)
+                    return { jobId: "018f8a1e-7b2c-7000-8000-1c2d3e4f5a6b", uploadUrl: "https://s3/put", contentType: input.params.contentType }
+                }),
+                uploadFile: fromCallback(({ sendBack }) => {
+                    upload = sendBack as (event: unknown) => void
+                }),
+                confirmUpload: fromPromise<void, { jobId: string }>(async () => {}),
+                streamJob: fromCallback(({ sendBack }) => {
+                    stream = sendBack as (event: unknown) => void
+                }),
+                download: fromPromise(async () => "https://s3/get"),
+            },
+        })
         const user = userEvent.setup({ applyAccept: false })
-        render(<Converter matrix={FORMATS_FIXTURE} onSubmit={onSubmit} />)
+        render(<Converter matrix={FORMATS_FIXTURE} logic={logic} />)
 
         await user.upload(input(), new File([MP4], "entrevista.mov", { type: "video/quicktime" }))
-        expect(await screen.findByText("Passo 1 de 3 · vídeo detectado")).toBeInTheDocument()
-        expect(screen.getByText("7 formatos compatíveis")).toBeInTheDocument()
+        expect(await screen.findByText("7 formatos compatíveis")).toBeInTheDocument()
         expect(screen.queryByRole("radio", { name: /^MOV/ })).toBeNull()
         expect(screen.getByRole("radio", { name: /^MP4/ })).toHaveAttribute("aria-checked", "true")
         expect(screen.getAllByText("Ideal")).toHaveLength(1)
 
         await user.click(screen.getByRole("radio", { name: /^GIF/ }))
         // Desktop and phone CTAs are both in the DOM (one hidden by CSS).
-        const [cta] = screen.getAllByRole("button", { name: "Converter para GIF" })
-        await user.click(cta)
-        expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ format: "MOV" }), "GIF")
+        await user.click(screen.getAllByRole("button", { name: "Converter para GIF" })[0])
+
+        expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Convertendo para GIF.")
+        expect(created).toEqual([{ target: "GIF", contentType: "video/quicktime" }])
+        // No cancel in the converter (D-2).
+        expect(screen.queryByRole("button", { name: /Cancelar/ })).toBeNull()
+
+        await waitFor(() => expect(upload).not.toBeNull())
+        act(() => upload!({ type: "UPLOAD_PROGRESS", percent: 42 }))
+        // Desktop (hero) and phone (below the card) versions, one hidden by CSS.
+        expect(screen.getAllByText("Deixe esta aba aberta").length).toBeGreaterThan(0)
+        act(() => upload!({ type: "UPLOAD_DONE" }))
+
+        await waitFor(() => expect(stream).not.toBeNull())
+        act(() => stream!({ type: "STATUS", status: "QUEUED", progress: null, job: null }))
+        expect(screen.getByText("Na fila")).toBeInTheDocument()
+        act(() => stream!({ type: "STATUS", status: "PROCESSING", progress: 71, job: null }))
+        expect(screen.getByText("71")).toBeInTheDocument()
+        expect(screen.getAllByText("Pode trocar de aba").length).toBeGreaterThan(0)
+
+        act(() => stream!({ type: "STATUS", status: "COMPLETED", progress: null, job: { outputFilename: "entrevista.gif" } }))
+        expect(await screen.findByText("entrevista.gif já pode ser baixado.")).toBeInTheDocument()
+        expect(screen.getByRole("button", { name: "Baixar GIF" })).toBeInTheDocument()
+        expect(screen.getByText("Disponível por 24h")).toBeInTheDocument()
+
+        await user.click(screen.getByRole("button", { name: "Converter outro" }))
+        expect(await screen.findByText("Converter · vídeo e imagem")).toBeInTheDocument()
     })
 
     it("a [par] page pre-selects its target when the detected source matches", async () => {

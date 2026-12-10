@@ -11,6 +11,9 @@
     },
     "test": {
       "tags": ["ci"]
+    },
+    "test:e2e": {
+      "cache": false
     }
   }
 }
