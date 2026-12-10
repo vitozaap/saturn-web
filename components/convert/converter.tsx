@@ -15,7 +15,7 @@ import { ConverterContext } from "./converter-context"
 import { ConvertingAfter, ConvertingCard, ConvertingHero } from "./converting-screen"
 import { ErrorCard, ErrorHero } from "./error-screen"
 import { ResultCard, ResultHero } from "./result-screen"
-import { MultipleHero, StartAfter, StartCard, StartHero } from "./start-screen"
+import { MultipleHero, StartAfter, StartCard, StartHero, type PairIntro } from "./start-screen"
 
 /** Before the upload: C01 (with the last refusal, if any) or C02 for a detected file. */
 type Selection =
@@ -62,6 +62,8 @@ type ConverterProps = {
     matrix: ConversionFormat[]
     /** A /converter/[par] page's pair: pre-selects the target on C02 when the detected source matches. */
     initialPair?: FormatPairValue | null
+    /** A /converter/[par] page's hero copy. */
+    intro?: PairIntro
     /** Tests only: the machine with fake actors. */
     logic?: typeof converterMachine
 }
@@ -82,7 +84,7 @@ export function Converter({ logic, ...props }: ConverterProps) {
     )
 }
 
-function ConverterScreens({ matrix, initialPair = null }: Omit<ConverterProps, "logic">) {
+function ConverterScreens({ matrix, initialPair = null, intro }: Omit<ConverterProps, "logic">) {
     const actorRef = ConverterContext.useActorRef()
     const jobScreen = ConverterContext.useSelector((snapshot) => jobScreenFor(snapshot.value))
     const [selection, setSelection] = useState<Selection>({ step: "start", problem: null })
@@ -162,7 +164,7 @@ function ConverterScreens({ matrix, initialPair = null }: Omit<ConverterProps, "
     const hero = (enter: boolean) => {
         switch (screen) {
             case "start":
-                return <StartHero enter={enter} matrix={matrix} />
+                return <StartHero enter={enter} matrix={matrix} intro={intro} />
             case "multiple":
                 return <MultipleHero enter={enter} count={selection.step === "start" ? (selection.multiple ?? 0) : 0} />
             case "choosing":

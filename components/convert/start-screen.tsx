@@ -11,7 +11,8 @@ import { GestureWord } from "@/components/tool/gesture-word"
 import { ToolHero } from "@/components/tool/tool-layout"
 import { Alert, AlertActions, AlertContent, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { targetsFor } from "@/lib/convert/formats"
+import { pairSlug, targetsFor } from "@/lib/convert/formats"
+import { findPairPage } from "@/lib/convert/pair-pages"
 import type { ProblemCopy } from "@/lib/convert/problems"
 import { MAX_UPLOAD_SIZE_LABEL } from "@/lib/media"
 import type { ConversionFormat, MediaFormat } from "@/lib/types"
@@ -45,16 +46,20 @@ export function acceptFor(matrix: ConversionFormat[]) {
     return { "video/*": extensions("VIDEO"), "image/*": extensions("IMAGE") }
 }
 
+/** A chip links to its /converter/[par] page when there is one; otherwise it stays inert. */
+function hrefFor(from: MediaFormat, to: MediaFormat) {
+    return findPairPage(pairSlug(from, to)) ? undefined : null
+}
+
 function PopularPairs({ matrix, pairs }: { matrix: ConversionFormat[]; pairs: [MediaFormat, MediaFormat][] }) {
-    // Only pairs the API still allows. Inert chips until the /converter/[par]
-    // pages exist (phase 8b).
+    // Only pairs the API still allows.
     const valid = pairs.filter(([from, to]) => targetsFor(matrix, from).includes(to))
     return (
         <div>
             <p className="label-mono">Mais usadas</p>
             <div className="mt-3 flex max-w-[470px] flex-wrap gap-2 md:mt-3.5">
                 {valid.map(([from, to]) => (
-                    <FormatPair key={`${from}-${to}`} from={from} to={to} href={null} />
+                    <FormatPair key={`${from}-${to}`} from={from} to={to} href={hrefFor(from, to)} />
                 ))}
             </div>
         </div>
@@ -99,19 +104,35 @@ export function MultipleHero({ enter, count }: { enter: boolean; count: number }
     )
 }
 
+/** A /converter/[par] page's own hero: "Converter · MOV para MP4", "MOV para MP4.", its lead. */
+export type PairIntro = { from: MediaFormat; to: MediaFormat; lead: string }
+
 /** C01, text column. Audio is never named as something to send (D-3). */
-export function StartHero({ enter, matrix }: { enter: boolean; matrix: ConversionFormat[] }) {
+export function StartHero({ enter, matrix, intro }: { enter: boolean; matrix: ConversionFormat[]; intro?: PairIntro }) {
     return (
         <ToolHero
             enter={enter}
-            eyebrow="Converter · vídeo e imagem"
+            eyebrow={intro ? `Converter · ${intro.from} para ${intro.to}` : "Converter · vídeo e imagem"}
             title={
-                <>
-                    Outro <GestureWord animate delay={enter ? 600 : 450}>formato</GestureWord>,
-                    <br /> mesmo arquivo.
-                </>
+                intro ? (
+                    <>
+                        {intro.from} para{" "}
+                        <GestureWord animate delay={enter ? 600 : 450} className="font-mono tracking-[-0.07em]">
+                            {intro.to}
+                        </GestureWord>
+                        .
+                    </>
+                ) : (
+                    <>
+                        Outro <GestureWord animate delay={enter ? 600 : 450}>formato</GestureWord>,
+                        <br /> mesmo arquivo.
+                    </>
+                )
             }
-            lead="Envie um vídeo ou uma foto. O Proteu reconhece o arquivo e mostra só os formatos que funcionam com ele."
+            lead={
+                intro?.lead ??
+                "Envie um vídeo ou uma foto. O Proteu reconhece o arquivo e mostra só os formatos que funcionam com ele."
+            }
         >
             <div className="mt-11 hidden border-t pt-5 lg:block">
                 <PopularPairs matrix={matrix} pairs={POPULAR_DESKTOP} />
