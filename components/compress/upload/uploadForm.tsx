@@ -7,14 +7,14 @@ import { useDropzone } from "react-dropzone"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { CircleAlert, Upload } from "lucide-react"
 
-import { GestureWord } from "@/components/compress/gesture-word"
-import { ListRow, ListRows } from "@/components/compress/list-row"
-import { ToolHero } from "@/components/compress/tool-layout"
+import { GestureWord } from "@/components/tool/gesture-word"
+import { ListRow, ListRows } from "@/components/tool/list-row"
+import { ToolHero } from "@/components/tool/tool-layout"
 import { Alert, AlertActions, AlertContent, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { useIsRegistered } from "@/lib/useIsRegistered"
 import { cn } from "@/lib/utils"
-import Dropzone from "./dropzone"
+import Dropzone from "@/components/tool/dropzone"
 import { Presets } from "./presets"
 import { describeRejections, type FileProblem } from "./rejection"
 import { UploaderContext } from "./uploader/uploader-context"
@@ -74,7 +74,7 @@ export function UploadForm() {
     })
 
     const onUpload = methods.handleSubmit(
-        (data) => actorRef.send({ type: "SUBMIT", file: data.file, preset: data.preset }),
+        (data) => actorRef.send({ type: "SUBMIT", file: data.file, params: { preset: data.preset } }),
         // The async schema reads the file's magic bytes; its message lands in the card's alert.
         (errors) =>
             setProblem({

@@ -4,9 +4,9 @@ import { Clock, Download, RotateCcw } from "lucide-react"
 
 import { BeforeAfter } from "@/components/compress/before-after"
 import { ComparePreview } from "@/components/compress/compare-preview"
-import { GestureWord } from "@/components/compress/gesture-word"
-import { Stat, StatGrid } from "@/components/compress/stat"
-import { ToolHero } from "@/components/compress/tool-layout"
+import { GestureWord } from "@/components/tool/gesture-word"
+import { Stat, StatGrid } from "@/components/tool/stat"
+import { ToolHero } from "@/components/tool/tool-layout"
 import { Button } from "@/components/ui/button"
 import { formatBytes, sizeDelta } from "@/lib/format"
 import { useCountUp } from "@/lib/hooks/use-count-up"
@@ -16,7 +16,7 @@ import { UploaderContext } from "./uploader-context"
 /** Sizes from the final SSE event; the local file size is the fallback for the original. */
 function useResult() {
     const { name, size, preset } = useFileInfo()
-    const compression = UploaderContext.useSelector((snapshot) => snapshot.context.compression)
+    const compression = UploaderContext.useSelector((snapshot) => snapshot.context.job)
     const source = compression?.sourceSize ? Number(compression.sourceSize) : size
     const output = compression?.outputSize ? Number(compression.outputSize) : null
     const delta = sizeDelta(compression?.ratio ?? null)

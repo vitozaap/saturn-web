@@ -3,7 +3,7 @@ import { redirect } from "next/navigation"
 import { Suspense } from "react"
 
 import { AppMain } from "@/components/app-main"
-import { Stat, StatGrid } from "@/components/compress/stat"
+import { Stat, StatGrid } from "@/components/tool/stat"
 import { historyTotals } from "@/components/history/helpers"
 import { HistoryHeader } from "@/components/history/historyHeader"
 import { HISTORY_STATS_CLASS, HistorySkeleton } from "@/components/history/historySkeleton"
