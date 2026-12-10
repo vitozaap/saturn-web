@@ -20,8 +20,8 @@ export function FormatPair({
     from: MediaFormat
     to: MediaFormat
     size?: "default" | "sm"
-    /** Chip target; defaults to /converter/{from}-para-{to}. */
-    href?: string
+    /** Chip target; defaults to /converter/{from}-para-{to}. `null` renders an inert chip. */
+    href?: string | null
     className?: string
 }) {
     const label = `${from} para ${to}`
@@ -50,12 +50,24 @@ export function FormatPair({
         )
     }
 
+    const chip =
+        "inline-flex h-8 items-center gap-1.5 rounded-md border bg-card px-3 font-mono text-xs tracking-label whitespace-nowrap uppercase"
+
+    if (href === null) {
+        return (
+            <span aria-label={label} className={cn(chip, className)}>
+                {content}
+            </span>
+        )
+    }
+
     return (
         <Link
             href={href ?? `/converter/${pairSlug(from, to)}`}
             aria-label={`Converter ${label}`}
             className={cn(
-                "inline-flex h-8 items-center gap-1.5 rounded-md border bg-card px-3 font-mono text-xs tracking-label whitespace-nowrap uppercase outline-none transition-[border-color] duration-150 ease-out hover:border-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                chip,
+                "outline-none transition-[border-color] duration-150 ease-out hover:border-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                 className,
             )}
         >

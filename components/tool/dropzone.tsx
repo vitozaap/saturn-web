@@ -8,17 +8,51 @@ import { cn } from "@/lib/utils"
 type DropzoneProps = Pick<DropzoneState, "getRootProps" | "getInputProps" | "isDragActive"> & {
     invalid?: boolean
     className?: string
+    /** Accessible name of the drop area. */
+    ariaLabel?: string
+    /** Headline; defaults to the compression's ("Arraste um vídeo aqui" / phones: "Toque para escolher um vídeo"). */
+    title?: React.ReactNode
+    hint?: React.ReactNode
+    /** The mono chip at the bottom. */
+    formats?: React.ReactNode
 }
 
 /**
- * Drop area of the Início card. The dropzone hook lives in the form (the
- * "Escolher arquivo" button outside this box opens the same picker).
+ * Drop area of a tool's start card. The dropzone hook lives in the caller (the
+ * "Escolher arquivo" button outside this box opens the same picker). Copy
+ * defaults to the compression's; each line can carry its own phone/desktop
+ * variants (`md:hidden` spans), as the defaults do.
  */
-export default function Dropzone({ getRootProps, getInputProps, isDragActive, invalid, className }: DropzoneProps) {
+export default function Dropzone({
+    getRootProps,
+    getInputProps,
+    isDragActive,
+    invalid,
+    className,
+    ariaLabel = "Escolher um vídeo para comprimir",
+    title = (
+        <>
+            <span className="md:hidden">Toque para escolher um vídeo</span>
+            <span className="hidden md:inline">Arraste um vídeo aqui</span>
+        </>
+    ),
+    hint = (
+        <>
+            <span className="md:hidden">Do rolo da câmera ou dos seus arquivos.</span>
+            <span className="hidden md:inline">Ou clique na área para selecionar o arquivo.</span>
+        </>
+    ),
+    // Lists only the main formats; the real check is ALLOWED in lib/video.ts.
+    formats = (
+        <>
+            <span className="hidden md:inline">MP4 · MOV · WEBM · MKV · AVI — </span>até 500 MB
+        </>
+    ),
+}: DropzoneProps) {
     return (
         <div
             {...getRootProps({
-                "aria-label": "Escolher um vídeo para comprimir",
+                "aria-label": ariaLabel,
                 "aria-invalid": invalid || undefined,
             })}
             className={cn(
@@ -39,19 +73,10 @@ export default function Dropzone({ getRootProps, getInputProps, isDragActive, in
                 <Logo size="mark" />
             </span>
             <span className="flex flex-col gap-1">
-                <span className="text-base font-semibold tracking-tight md:text-lg">
-                    <span className="md:hidden">Toque para escolher um vídeo</span>
-                    <span className="hidden md:inline">Arraste um vídeo aqui</span>
-                </span>
-                <span className="text-sm text-muted-foreground">
-                    <span className="md:hidden">Do rolo da câmera ou dos seus arquivos.</span>
-                    <span className="hidden md:inline">Ou clique na área para selecionar o arquivo.</span>
-                </span>
+                <span className="text-base font-semibold tracking-tight md:text-lg">{title}</span>
+                <span className="text-sm text-muted-foreground">{hint}</span>
             </span>
-            {/* Lists only the main formats; the real check is ALLOWED in lib/video.ts. */}
-            <span className="label-mono rounded-sm bg-card px-2 py-1 shadow-[0_0_0_1px_var(--border)]">
-                <span className="hidden md:inline">MP4 · MOV · WEBM · MKV · AVI — </span>até 500 MB
-            </span>
+            <span className="label-mono rounded-sm bg-card px-2 py-1 shadow-[0_0_0_1px_var(--border)]">{formats}</span>
         </div>
     )
 }

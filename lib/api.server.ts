@@ -20,9 +20,9 @@ export async function listCompressions(): Promise<Compression[]> {
 
 
 // GET /converter/formats — the converter's format matrix (public, no session).
-// The single source of truth: the web app keeps no copy of it. Cached and
-// revalidated daily; if the API is down at build time the build fails, on
-// purpose, so the UI never offers a pair the API would refuse.
+// The single source of truth: the web app keeps no copy of it. Kept in the
+// fetch cache and revalidated daily. Throws when the API is down, on purpose,
+// so the UI never offers a pair the API would refuse.
 export async function getConversionFormats(): Promise<ConversionFormat[]> {
     const res = await fetch(`${process.env.API_URL}/converter/formats`, {
         method: "GET",
