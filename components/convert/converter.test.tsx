@@ -9,6 +9,11 @@ import { converterMachine } from "@/lib/convert/machine"
 vi.mock("@/lib/useIsRegistered", () => ({ useIsRegistered: () => ({ isRegistered: false, pending: false }) }))
 // The browser's decoders are not in jsdom; the probe is covered by the e2e run.
 vi.mock("@/lib/hooks/use-probe", () => ({ useProbe: () => ({}) }))
+// The result preview asks the API for a URL; not under test here.
+vi.mock("@/lib/api", async (original) => ({
+    ...(await original<typeof import("@/lib/api")>()),
+    requestConversionDownload: vi.fn().mockResolvedValue("https://s3/get"),
+}))
 
 import { Converter } from "./converter"
 
@@ -95,10 +100,21 @@ describe("Converter (C01 → C02)", () => {
         expect(screen.getByText("71")).toBeInTheDocument()
         expect(screen.getAllByText("Pode trocar de aba").length).toBeGreaterThan(0)
 
-        act(() => stream!({ type: "STATUS", status: "COMPLETED", progress: null, job: { outputFilename: "entrevista.gif" } }))
-        expect(await screen.findByText("entrevista.gif já pode ser baixado.")).toBeInTheDocument()
+        const job = {
+            outputFilename: "entrevista.gif",
+            sourceSize: "2000",
+            outputSize: "500",
+            createdAt: "2026-12-10T10:00:00.000Z",
+            completedAt: "2026-12-10T10:00:03.000Z",
+        }
+        act(() => stream!({ type: "STATUS", status: "COMPLETED", progress: null, job }))
+        expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Agora é GIF.")
+        expect(screen.getByText("Pronto · em 3 s")).toBeInTheDocument()
+        expect(screen.getByText("entrevista.gif")).toBeInTheDocument()
         expect(screen.getByRole("button", { name: "Baixar GIF" })).toBeInTheDocument()
-        expect(screen.getByText("Disponível por 24h")).toBeInTheDocument()
+        expect(screen.getByText(/Disponível por 24h/)).toBeInTheDocument()
+        // D-8: no bridge to the compression.
+        expect(screen.queryByText(/Comprimir este vídeo/)).toBeNull()
 
         await user.click(screen.getByRole("button", { name: "Converter outro" }))
         expect(await screen.findByText("Converter · vídeo e imagem")).toBeInTheDocument()

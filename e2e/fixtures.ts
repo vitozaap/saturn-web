@@ -9,6 +9,18 @@ export function movFile(name = "entrevista-podcast.mov") {
     return { name, mimeType: "video/quicktime", buffer: Buffer.from([...header, ...new Array(2048).fill(0)]) }
 }
 
+/** An iPhone-style HEIC header (ftyp heic), recognized by file-type. */
+export function heicFile(name = "IMG_4821.HEIC") {
+    const header = [0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70, 0x68, 0x65, 0x69, 0x63, 0, 0, 0, 0, 0x6d, 0x69, 0x66, 0x31, 0x68, 0x65, 0x69, 0x63]
+    return { name, mimeType: "", buffer: Buffer.from([...header, ...new Array(2048).fill(0)]) }
+}
+
+/** A real 4×3 PNG, served as the converted image's preview. */
+const PREVIEW_PNG = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAIAAAA7ljmRAAAAEklEQVR4nGP4z8DAwMDAwMAAAA4AAWa6jVQAAAAASUVORK5CYII=",
+    "base64",
+)
+
 export type SseEvent = { status: string; progress: number | null; conversion: unknown }
 
 export function conversionRow(overrides: Record<string, unknown> = {}) {
@@ -41,7 +53,7 @@ export function sse(route: Route, events: SseEvent[], retryMs = 600_000) {
  * (re)connection of GET /api/converter/:id/stream; its argument counts them.
  */
 export async function mockConverterApi(page: Page, onStream: (route: Route, attempt: number) => Promise<void>) {
-    const calls = { created: [] as unknown[], uploads: 0, confirms: 0, streams: 0, downloads: 0 }
+    const calls = { created: [] as unknown[], uploads: 0, confirms: 0, streams: 0, downloads: 0, navigations: 0 }
 
     await page.route("**/api/auth/get-session", (route) =>
         route.fulfill({
@@ -76,6 +88,21 @@ export async function mockConverterApi(page: Page, onStream: (route: Route, atte
     await page.route("**/api/converter/download", async (route) => {
         calls.downloads++
         await route.fulfill({ status: 200, contentType: "text/plain", body: "https://s3.test/get" })
+    })
+    // The presigned output: an image preview, or an attachment when navigated to ("Baixar").
+    await page.route("https://s3.test/get", async (route) => {
+        if (route.request().isNavigationRequest()) {
+            calls.navigations++
+            return route.fulfill({
+                status: 200,
+                headers: { "Content-Type": "application/octet-stream", "Content-Disposition": 'attachment; filename="out"' },
+                body: "x",
+            })
+        }
+        const accept = route.request().headers()["accept"] ?? ""
+        if (accept.includes("image")) return route.fulfill({ status: 200, contentType: "image/png", body: PREVIEW_PNG })
+        // Video/audio previews: nothing decodable here, the UI falls back.
+        await route.fulfill({ status: 404 })
     })
     return calls
 }
