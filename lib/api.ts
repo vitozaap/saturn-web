@@ -1,7 +1,10 @@
 import { ensureSession } from "./session"
 import type {
     ConfirmUploadInput,
+    ConversionIdInput,
     RequestCompressionInput,
+    RequestConversionInput,
+    RequestConversionResponse,
     RequestCompressionResponse,
     RequestDownloadInput,
     StreamCompressionInput,
@@ -39,7 +42,7 @@ export async function requestCompression(input: RequestCompressionInput): Promis
 // because only xhr.upload.onprogress reports real upload progress; the
 // AbortSignal backs the "Cancelar" button during the upload phase.
 export function uploadToS3(input: UploadS3Input): Promise<void> {
-    const { uploadUrl, file, onProgress, signal } = input
+    const { uploadUrl, file, onProgress, signal, contentType = file.type } = input
 
     return new Promise<void>((resolve, reject) => {
         if (signal?.aborted) {
@@ -49,7 +52,7 @@ export function uploadToS3(input: UploadS3Input): Promise<void> {
 
         const xhr = new XMLHttpRequest()
         xhr.open("PUT", uploadUrl)
-        xhr.setRequestHeader("Content-Type", file.type)
+        xhr.setRequestHeader("Content-Type", contentType)
 
         const abort = () => xhr.abort()
         signal?.addEventListener("abort", abort)
@@ -116,3 +119,59 @@ export async function requestDownload(input: RequestDownloadInput): Promise<stri
 
 // DELETE /compressor/:id lives in app/history/actions.ts instead: it runs as a
 // Server Action so it can revalidatePath("/history") and refresh the list.
+
+// ── Converter ────────────────────────────────────────────────────────────────
+// Same lifecycle as the compressor: create → PUT to S3 → confirm → SSE →
+// download. The matrix (GET /converter/formats) is fetched server-side, see
+// lib/api.server.ts. The API cannot cancel a QUEUED/PROCESSING conversion, so
+// there is no cancel call here.
+
+// POST /converter — creates a PENDING_UPLOAD row and returns a presigned S3 PUT
+// URL. The API reads the source format from the filename's extension and
+// checks that contentType matches it and that targetFormat is allowed.
+export async function requestConversion(input: RequestConversionInput): Promise<RequestConversionResponse> {
+    await ensureSession()
+    const res = await fetch("/api/converter", {
+        method: "POST",
+        headers: JSON_HEADERS,
+        credentials: "include",
+        body: JSON.stringify(input),
+    })
+    if (!res.ok) throw await failure(res, "Falha na conexão com o servidor.")
+    return res.json()
+}
+
+// POST /converter/confirm-upload — transitions the row to QUEUED after the S3
+// upload succeeds (409 if it is no longer PENDING_UPLOAD).
+export async function confirmConversionUpload(input: ConversionIdInput): Promise<void> {
+    const res = await fetch("/api/converter/confirm-upload", {
+        method: "POST",
+        headers: JSON_HEADERS,
+        credentials: "include",
+        body: JSON.stringify(input),
+    })
+    if (!res.ok) throw await failure(res, "Falha ao enfileirar a conversão.")
+}
+
+// SSE GET /converter/:id/stream — unnamed events whose data is a JSON
+// ConversionStreamEvent. The first is the current state; `progress` stays null
+// for images (the worker only reports it when it knows the duration); the
+// server closes the stream after COMPLETED/FAILED.
+export function streamConversion(input: ConversionIdInput): EventSource {
+    return new EventSource(`/api/converter/${input.conversionId}/stream`, {
+        withCredentials: true,
+    })
+}
+
+// POST /converter/download — presigned S3 URL for a COMPLETED conversion's
+// output, named outputFilename. Plain text, not JSON.
+export async function requestConversionDownload(input: ConversionIdInput): Promise<string> {
+    const res = await fetch("/api/converter/download", {
+        method: "POST",
+        headers: JSON_HEADERS,
+        credentials: "include",
+        body: JSON.stringify(input),
+    })
+    if (!res.ok) throw await failure(res, "Falha ao gerar o link de download.")
+    return res.text()
+}

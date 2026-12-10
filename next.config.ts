@@ -15,6 +15,9 @@ const nextConfig: NextConfig = {
     { source: "/api/auth/:path*", destination: `${process.env.API_URL}/api/auth/:path*` },
     { source: "/api/compressor", destination: `${process.env.API_URL}/compressor` },
     { source: "/api/compressor/:path*", destination: `${process.env.API_URL}/compressor/:path*` },
+    { source: "/api/converter", destination: `${process.env.API_URL}/converter` },
+    { source: "/api/converter/:path*", destination: `${process.env.API_URL}/converter/:path*` },
+    { source: "/api/history", destination: `${process.env.API_URL}/history` },
   ],
 };
 
