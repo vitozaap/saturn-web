@@ -45,9 +45,3 @@ next-env.d.ts
 
 # turborepo
 .turbo
-
-# playwright
-/test-results/
-/playwright-report/
-/blob-report/
-/playwright/.cache/
