@@ -49,6 +49,11 @@ type ToolHeroProps = {
     children?: React.ReactNode
     /** First load: eyebrow, title, lead and the extra content rise 0/120/240/360ms. */
     enter?: boolean
+    /**
+     * Outcome screens (Pronto, Falhou): the title can take focus (tabIndex -1)
+     * and FocusTitle moves it there once, so a screen reader hears the result.
+     */
+    focusable?: boolean
     className?: string
 }
 
@@ -61,12 +66,17 @@ export function ToolHero({
     leadClassName,
     children,
     enter = true,
+    focusable = false,
     className,
 }: ToolHeroProps) {
     return (
         <div className={cn("min-w-0 lg:pt-5", enter && "stagger", className)}>
             <p className={cn("label-mono", eyebrowTone === "destructive" && "text-destructive")}>{eyebrow}</p>
-            <h1 className="mt-4 text-display-sm leading-tight font-semibold tracking-display text-balance md:mt-[22px] md:text-display">
+            <h1
+                tabIndex={focusable ? -1 : undefined}
+                data-focus-title={focusable || undefined}
+                className="mt-4 text-display-sm leading-tight font-semibold tracking-display text-balance outline-none md:mt-[22px] md:text-display"
+            >
                 {title}
             </h1>
             {lead && (

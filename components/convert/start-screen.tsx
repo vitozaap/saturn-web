@@ -16,7 +16,7 @@ import type { ProblemCopy } from "@/lib/convert/problems"
 import { MAX_UPLOAD_SIZE_LABEL } from "@/lib/media"
 import type { ConversionFormat, MediaFormat } from "@/lib/types"
 import { useIsRegistered } from "@/lib/useIsRegistered"
-import { cn } from "@/lib/utils"
+import { cn, touchTarget } from "@/lib/utils"
 
 /** "Mais usadas": 8 on desktop, the first 6 of the phone's order on phones (C01 frames). */
 const POPULAR_DESKTOP: [MediaFormat, MediaFormat][] = [
@@ -186,7 +186,7 @@ export function StartCard({
                             )}
                         </AlertDescription>
                         <AlertActions>
-                            <Button type="button" size="sm" onClick={open}>
+                            <Button type="button" size="sm" onClick={open} className={touchTarget}>
                                 <Upload />
                                 Escolher outro
                             </Button>

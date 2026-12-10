@@ -13,7 +13,7 @@ import { formatBytes, formatDuration, formatEta, resolutionLabel } from "@/lib/f
 import { useRate, useSecondsSinceMount } from "@/lib/hooks/use-rate"
 import type { DetectedFile, MediaProbe } from "@/lib/media"
 import type { MediaFormat } from "@/lib/types"
-import { cn } from "@/lib/utils"
+import { cn, touchTarget } from "@/lib/utils"
 import { ConverterContext } from "./converter-context"
 
 /**
@@ -110,7 +110,12 @@ function ReconnectAlert({ className }: { className?: string }) {
                     Assim que a internet voltar, esta tela atualiza sozinha. Não precisa enviar de novo.
                 </AlertDescription>
                 <AlertActions>
-                    <Button variant="outline" size="sm" onClick={() => actorRef.send({ type: "RECONNECT" })}>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        className={touchTarget}
+                        onClick={() => actorRef.send({ type: "RECONNECT" })}
+                    >
                         <RefreshCw />
                         Tentar agora
                     </Button>

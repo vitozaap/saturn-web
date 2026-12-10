@@ -17,3 +17,9 @@ const twMerge = extendTailwindMerge({
 export function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs))
 }
+
+/**
+ * Grows a small control's hit area to 44px (plan §9) without changing how it
+ * looks: a 32px `sm` button gets 6px of invisible pseudo-element on each side.
+ */
+export const touchTarget = "relative after:absolute after:-inset-1.5 after:content-['']"

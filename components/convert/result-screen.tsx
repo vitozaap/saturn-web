@@ -6,6 +6,7 @@ import { Clock, Download, RotateCcw } from "lucide-react"
 import { GestureWord } from "@/components/tool/gesture-word"
 import { ListRow, ListRows } from "@/components/tool/list-row"
 import { Stat, StatGrid } from "@/components/tool/stat"
+import { FocusTitle } from "@/components/tool/focus-title"
 import { ToolHero } from "@/components/tool/tool-layout"
 import { Button } from "@/components/ui/button"
 import { FORMAT_KIND } from "@/lib/convert/formats"
@@ -94,6 +95,7 @@ export function ResultHero({ enter, detected }: { enter: boolean; detected: Dete
     return (
         <ToolHero
             enter={enter}
+            focusable
             eyebrow={elapsed ? `Pronto · ${elapsed}` : "Pronto"}
             title={
                 <>
@@ -114,7 +116,9 @@ export function ResultHero({ enter, detected }: { enter: boolean; detected: Dete
                     `O arquivo ${OUTPUT_LEAD[target]}`
                 )
             }
-        />
+        >
+            <FocusTitle />
+        </ToolHero>
     )
 }
 

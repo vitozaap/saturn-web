@@ -4,6 +4,7 @@ import { useState } from "react"
 import { ArrowLeftRight, Check, CircleAlert, Copy, RefreshCw, RotateCcw, Upload } from "lucide-react"
 
 import { FileSummary } from "@/components/tool/file-summary"
+import { FocusTitle } from "@/components/tool/focus-title"
 import { ToolHero } from "@/components/tool/tool-layout"
 import { Alert, AlertContent, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -11,6 +12,7 @@ import { Button } from "@/components/ui/button"
 import { describeFailure, type ErrorAction } from "@/lib/convert/errors"
 import { formatBytes } from "@/lib/format"
 import type { DetectedFile } from "@/lib/media"
+import { touchTarget } from "@/lib/utils"
 import { ConverterContext } from "./converter-context"
 
 /** "Falhou" (no frame; modelled on the compression's 08): why it stopped and the most useful next step. */
@@ -30,9 +32,12 @@ export function ErrorHero({ enter, detected }: { enter: boolean; detected: Detec
             enter={enter}
             eyebrow={`Falhou · ${copy.step === "upload" ? "envio" : `${detected.format} → ${target}`}`}
             eyebrowTone="destructive"
+            focusable
             title={copy.title}
             lead={copy.lead}
-        />
+        >
+            <FocusTitle />
+        </ToolHero>
     )
 }
 
@@ -42,6 +47,7 @@ function CopyIdButton({ id }: { id: string }) {
         <Button
             variant="ghost"
             size="sm"
+            className={touchTarget}
             onClick={async () => {
                 try {
                     await navigator.clipboard.writeText(id)
