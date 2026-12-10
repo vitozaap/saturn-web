@@ -12,8 +12,6 @@ export const metadata: Metadata = {
     title: "Converter vídeo e imagem",
     description,
     alternates: { canonical: "/converter" },
-    // Not public until launch (plan phase 8b): reachable only by URL.
-    robots: { index: false, follow: false },
 }
 
 const jsonLd = {

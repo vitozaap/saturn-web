@@ -546,7 +546,7 @@ O canvas não foi alterado, a pedido. Para ele voltar a ser a fonte de verdade, 
 |---|---|---|
 | P-2 | Opções avançadas (resolução, qualidade, áudio) entram no v1? | **Não.** Esconder o botão e definir com o backend o contrato da seção 6.4 |
 | P-6 | Metadados no Pronto (dimensões, codecs) | Derivar dimensões e duração no cliente e usar um mapa de codecs por destino. **Pedir ao backend** `width`, `height`, `durationSeconds`, `videoCodec` e `audioCodec` |
-| P-13 | Ferramenta de analytics | Vercel Web Analytics com eventos custom (o deploy já é na Vercel). Alternativa: PostHog, que o Doop já integra |
+| P-13 | Ferramenta de analytics | **Decidido (10/12): sem analytics por agora.** Os eventos de funil da seção 10 ficam como referência para quando entrar |
 | P-14 | Copy dos destinos de imagem e um frame "C02 imagem" | Aprovar a proposta da seção 6.2 e pedir o frame ao design |
 | P-15 | Pronto de **áudio** (MP3, M4A, WAV) e recuperar o estado depois de recarregar | Áudio: variante do C06 com `<audio>`, pedindo um frame. Recarregar: fora do v1; quem tem conta vê no Histórico |
 | P-16 | Estimativa no cliente ou no backend? | Começar no cliente (heurística calibrada). Se o erro passar de ~30%, pedir ao backend |
