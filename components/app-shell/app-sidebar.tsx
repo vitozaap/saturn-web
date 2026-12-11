@@ -3,92 +3,193 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useTheme } from "next-themes"
-import { Moon, Sun, type LucideProps } from "lucide-react"
+import { Moon, Sun, X } from "lucide-react"
 
 import { Logo } from "@/components/logo"
-import { cn } from "@/lib/utils"
-import { ACCOUNT, INFO, isActive, isSignedIn, TOOLS, type NavUser } from "./nav-model"
-import { SidebarGroupLabel, SidebarItem } from "./sidebar-item"
+import { Button } from "@/components/ui/button"
+import {
+    Sidebar,
+    SidebarContent,
+    SidebarFooter,
+    SidebarGroup,
+    SidebarGroupLabel,
+    SidebarHeader,
+    SidebarMenu,
+    SidebarMenuBadge,
+    SidebarMenuButton,
+    SidebarMenuItem,
+    useSidebar,
+} from "@/components/ui/sidebar"
+import { cn, touchTarget } from "@/lib/utils"
+import { ACCOUNT, INFO, isActive, isSignedIn, TOOLS, type NavItem, type NavUser } from "./nav-model"
 import { SidebarGuest } from "./sidebar-guest"
 import { SidebarUser } from "./sidebar-user"
 
+/**
+ * Canvas SidebarItem on top of shadcn's SidebarMenuButton: 34px, 16px icon,
+ * muted label; the current page is a white card with a hairline.
+ */
+const itemClass =
+    "h-[34px] gap-2.5 rounded-md px-2 py-0 font-medium text-muted-foreground transition-[color,background-color] duration-150 hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/45 active:bg-secondary active:text-foreground data-active:bg-card data-active:font-medium data-active:text-foreground data-active:shadow-[0_0_0_1px_var(--color-border),0_1px_2px_rgb(17_17_16/0.05)] aria-disabled:opacity-70 max-lg:after:absolute max-lg:after:inset-x-0 max-lg:after:-inset-y-[5px] max-lg:after:content-['']"
+
+const groupLabelClass = "h-7 rounded-none px-2 text-muted-foreground"
+
 type AppSidebarProps = {
-    user: NavUser | undefined
-    /** The session is still loading: the account block stays out and Histórico is a plain link. */
-    pending?: boolean
-    /** Next to the logo: the drawer puts its close button here. */
-    logoAction?: React.ReactNode
-    id?: string
-    className?: string
+    /** The account block (SidebarAccount), streamed in once the session is known. */
+    account: React.ReactNode
+    /** The "Sua conta" items (AccountNav), likewise. */
+    accountNav: React.ReactNode
 }
 
-/** S4 inset sidebar: logo, account, Ferramentas, Sua conta and, at the foot, help and theme. */
-export function AppSidebar({ user, pending = false, logoAction, id, className }: AppSidebarProps) {
+/**
+ * shadcn Sidebar, `variant="inset"` (S4): logo, account, Ferramentas, Sua conta
+ * and the help foot. Desktop: fixed on the left, collapses offcanvas. Below lg:
+ * the same content in a drawer from the right.
+ */
+export function AppSidebar({ account, accountNav }: AppSidebarProps) {
     const pathname = usePathname()
-    const signedIn = isSignedIn(user)
+    const { isMobile } = useSidebar()
+    const closeDrawer = useCloseDrawer()
 
     return (
-        <aside id={id} className={cn("flex min-h-0 flex-col overflow-y-auto bg-muted p-2.5 pb-3.5 text-foreground", className)}>
-            <div className="flex h-11 shrink-0 items-center justify-between px-2.5">
-                <Link
-                    href="/"
-                    aria-label="Proteu, início"
-                    className="flex items-center rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/45"
+        <Sidebar id="app-sidebar" variant="inset" side={isMobile ? "right" : "left"} className="p-0">
+            {/* On phones pt-1.5 puts the logo row on the mobile header's center line, so the X sits where the menu button was. */}
+            <SidebarHeader className={cn("gap-1 p-2.5 pb-0", isMobile && "pt-1.5")}>
+                <div className="flex h-11 shrink-0 items-center justify-between px-2.5">
+                    <Link
+                        href="/"
+                        aria-label="Proteu, início"
+                        onClick={closeDrawer}
+                        className="flex items-center rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/45"
+                    >
+                        <Logo size="sm" />
+                    </Link>
+                    {isMobile && (
+                        <Button variant="ghost" size="icon" aria-label="Fechar menu" onClick={closeDrawer} className={cn("-mr-1", touchTarget)}>
+                            <X />
+                        </Button>
+                    )}
+                </div>
+                {account}
+            </SidebarHeader>
+
+            <SidebarContent className="gap-[22px] px-2.5 pt-[22px]">
+                <SidebarGroup role="navigation" aria-label="Ferramentas" className="p-0">
+                    <SidebarGroupLabel aria-hidden="true" className={groupLabelClass}>
+                        Ferramentas
+                    </SidebarGroupLabel>
+                    <SidebarMenu>
+                        {TOOLS.map((item) => (
+                            <Item
+                                key={item.href}
+                                item={item}
+                                pathname={pathname}
+                                onNavigate={closeDrawer}
+                                disabledBadge={item.soon ? "em breve" : undefined}
+                            />
+                        ))}
+                    </SidebarMenu>
+                </SidebarGroup>
+
+                <SidebarGroup role="navigation" aria-label="Sua conta" className="p-0">
+                    <SidebarGroupLabel aria-hidden="true" className={groupLabelClass}>
+                        Sua conta
+                    </SidebarGroupLabel>
+                    <SidebarMenu>{accountNav}</SidebarMenu>
+                </SidebarGroup>
+            </SidebarContent>
+
+            <SidebarFooter className="gap-0 px-2.5 pt-[22px] pb-3.5">
+                <SidebarMenu role="navigation" aria-label="Ajuda">
+                    {INFO.map((item) => (
+                        <Item key={item.href} item={item} pathname={pathname} onNavigate={closeDrawer} />
+                    ))}
+                    <ThemeItem />
+                </SidebarMenu>
+            </SidebarFooter>
+        </Sidebar>
+    )
+}
+
+/** A link inside the drawer takes you to a new page: close the drawer with it. */
+function useCloseDrawer() {
+    const { setOpenMobile } = useSidebar()
+    return () => setOpenMobile(false)
+}
+
+/**
+ * The session-bound parts live in their own components, streamed into the
+ * sidebar as slots: the Sidebar itself must hydrate together with its provider,
+ * or on phones it would hydrate as the drawer against the desktop server HTML.
+ */
+export function SidebarAccount({ user }: { user: NavUser | undefined }) {
+    const closeDrawer = useCloseDrawer()
+    return isSignedIn(user) ? <SidebarUser user={user} /> : <SidebarGuest onNavigate={closeDrawer} />
+}
+
+/** Histórico: a link with an account (or while the session loads), "faça login" without one. */
+export function AccountNav({ user, pending = false }: { user: NavUser | undefined; pending?: boolean }) {
+    const pathname = usePathname()
+    const closeDrawer = useCloseDrawer()
+    const enabled = pending || isSignedIn(user)
+    return ACCOUNT.map((item) => (
+        <Item
+            key={item.href}
+            item={item}
+            pathname={pathname}
+            onNavigate={closeDrawer}
+            disabledBadge={enabled ? undefined : "faça login"}
+        />
+    ))
+}
+
+/**
+ * One destination. With `disabledBadge` it is not out yet (or needs an account):
+ * read as an unavailable link with its tag, out of the tab order, not clickable.
+ */
+function Item({
+    item,
+    pathname,
+    onNavigate,
+    disabledBadge,
+}: {
+    item: NavItem
+    pathname: string
+    onNavigate: () => void
+    disabledBadge?: string
+}) {
+    const Icon = item.icon
+    if (disabledBadge) {
+        return (
+            <SidebarMenuItem>
+                <SidebarMenuButton render={<span role="link" aria-disabled="true" />} className={cn(itemClass, "pr-24")}>
+                    <Icon aria-hidden="true" />
+                    <span>
+                        {item.label}
+                        <span className="sr-only">, {disabledBadge}</span>
+                    </span>
+                </SidebarMenuButton>
+                <SidebarMenuBadge
+                    aria-hidden="true"
+                    className="top-1/2 right-2 h-auto -translate-y-1/2 rounded-sm border peer-data-[size=default]/menu-button:top-1/2 px-1.5 py-px text-xs leading-[1.3] font-normal text-muted-foreground"
                 >
-                    <Logo size="sm" />
-                </Link>
-                {logoAction}
-            </div>
-
-            {!pending && <div className="mt-1">{signedIn ? <SidebarUser user={user} /> : <SidebarGuest />}</div>}
-
-            <nav aria-label="Ferramentas" className="mt-[22px] flex flex-col gap-0.5">
-                <SidebarGroupLabel>Ferramentas</SidebarGroupLabel>
-                {TOOLS.map((item) =>
-                    item.soon ? (
-                        <SidebarItem key={item.href} icon={item.icon} label={item.label} badge="em breve" disabled />
-                    ) : (
-                        <SidebarItem
-                            key={item.href}
-                            href={item.href}
-                            icon={item.icon}
-                            label={item.label}
-                            active={isActive(item.href, pathname)}
-                        />
-                    )
-                )}
-            </nav>
-
-            <nav aria-label="Sua conta" className="mt-[22px] flex flex-col gap-0.5">
-                <SidebarGroupLabel>Sua conta</SidebarGroupLabel>
-                {ACCOUNT.map((item) =>
-                    signedIn || pending ? (
-                        <SidebarItem
-                            key={item.href}
-                            href={item.href}
-                            icon={item.icon}
-                            label={item.label}
-                            active={isActive(item.href, pathname)}
-                        />
-                    ) : (
-                        <SidebarItem key={item.href} icon={item.icon} label={item.label} badge="faça login" disabled />
-                    )
-                )}
-            </nav>
-
-            <nav aria-label="Ajuda" className="mt-auto flex flex-col gap-0.5 pt-[22px]">
-                {INFO.map((item) => (
-                    <SidebarItem
-                        key={item.href}
-                        href={item.href}
-                        icon={item.icon}
-                        label={item.label}
-                        active={isActive(item.href, pathname)}
-                    />
-                ))}
-                <ThemeItem />
-            </nav>
-        </aside>
+                    {disabledBadge}
+                </SidebarMenuBadge>
+            </SidebarMenuItem>
+        )
+    }
+    const active = isActive(item.href, pathname)
+    return (
+        <SidebarMenuItem>
+            <SidebarMenuButton
+                isActive={active}
+                className={itemClass}
+                render={<Link href={item.href} aria-current={active ? "page" : undefined} onClick={onNavigate} />}
+            >
+                <Icon aria-hidden="true" />
+                <span>{item.label}</span>
+            </SidebarMenuButton>
+        </SidebarMenuItem>
     )
 }
 
@@ -99,24 +200,15 @@ export function AppSidebar({ user, pending = false, logoAction, id, className }:
 function ThemeItem() {
     const { resolvedTheme, setTheme } = useTheme()
     return (
-        <SidebarItem
-            icon={ThemeIcon}
-            label={
-                <>
+        <SidebarMenuItem>
+            <SidebarMenuButton className={itemClass} onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
+                <Moon aria-hidden="true" className="dark:hidden" />
+                <Sun aria-hidden="true" className="hidden dark:block" />
+                <span>
                     <span className="dark:hidden">Tema escuro</span>
                     <span className="hidden dark:inline">Tema claro</span>
-                </>
-            }
-            onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-        />
-    )
-}
-
-function ThemeIcon(props: LucideProps) {
-    return (
-        <>
-            <Moon {...props} className={cn(props.className, "dark:hidden")} />
-            <Sun {...props} className={cn(props.className, "hidden dark:block")} />
-        </>
+                </span>
+            </SidebarMenuButton>
+        </SidebarMenuItem>
     )
 }
