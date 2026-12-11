@@ -45,9 +45,6 @@ export const INFO: NavItem[] = [
 /** Screens of the sign-in flow: no sidebar there, only a bar with the logo. */
 export const AUTH_PATHS = ["/login", "/register", "/verify", "/forgot-password", "/reset-password"]
 
-/** Cookie that keeps the desktop sidebar collapsed ("closed") across loads, read on the server. */
-export const SIDEBAR_COOKIE = "sidebar"
-
 /** "/" is exact; other sections own their sub-pages (/converter/mov-para-mp4 is Converter). */
 export function isActive(href: string, pathname: string) {
     if (href === "/") return pathname === "/"

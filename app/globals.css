@@ -37,7 +37,7 @@
   --chart-4: #9e9e98;
   --chart-5: #d8d8d3;
 
-  --sidebar: #ffffff;
+  --sidebar: var(--muted);         /* chão da sidebar S4: o card da página fica por cima */
   --sidebar-foreground: #111110;
   --sidebar-primary: #111110;
   --sidebar-primary-foreground: #ffffff;
@@ -86,7 +86,7 @@
   --chart-4: #6f6f69;
   --chart-5: #383835;
 
-  --sidebar: #171716;
+  --sidebar: var(--muted);
   --sidebar-foreground: #f2f2ef;
   --sidebar-primary: #f2f2ef;
   --sidebar-primary-foreground: #111110;
