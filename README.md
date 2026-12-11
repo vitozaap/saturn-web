@@ -111,14 +111,14 @@ Os arquivos comprimidos ficam disponíveis por **24h**. Depois disso, a API marc
 
 ## Rodando localmente
 
-Pré-requisitos: Node 24+ e a [saturn-api](https://github.com/vitozaap/saturn-api) rodando (com a infra dela: Postgres, MinIO, Redis), além do worker para a compressão de fato acontecer.
+Pré-requisitos: Node 24+ e a [saturn-api](https://github.com/vitozaap/saturn-api) rodando no host (`npm run dev:infra && npm run start:dev`: Postgres, Redis e SeaweedFS no lugar do R2), além do [worker](https://github.com/vitozaap/saturn-compression-worker) para a compressão/conversão de fato acontecer. Tudo local, sem serviços em nuvem; o código de confirmação do cadastro sai no log da API.
 
 ```bash
 # 1. Dependências
 npm ci
 
-# 2. Ambiente: crie um .env (fora do git) com a URL da API
-echo 'API_URL="http://localhost:3001"' > .env
+# 2. Ambiente: aponta pra API local (o .env.local tem prioridade sobre o .env)
+cp .env.example .env.local
 
 # 3. Dev server
 npm run dev     # http://localhost:3000
