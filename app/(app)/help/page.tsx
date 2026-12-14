@@ -11,13 +11,14 @@ import { ToolCard } from "@/components/tool-card"
 import { Alert, AlertContent, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { buttonVariants } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
+import { pageMetadata } from "@/lib/site"
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
     title: "Como funciona",
     description:
         "Você envia, a gente dá forma: o vídeo sobe para a nuvem, passa pela ferramenta que você escolheu e volta pronto para baixar. Até 500 MB sem conta, disponível por 24h.",
-    alternates: { canonical: "/help" },
-}
+    path: "/help",
+})
 
 /** Long copy from md, the shorter line of the mobile frame below it. */
 function Fit({ long, short }: { long: string; short: string }) {

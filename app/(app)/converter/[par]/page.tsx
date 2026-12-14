@@ -3,10 +3,11 @@ import { notFound } from "next/navigation"
 
 import { AppMain } from "@/components/app-main"
 import { Converter } from "@/components/convert/converter"
+import { PairLinks } from "@/components/convert/pair-links"
 import { getConversionFormats } from "@/lib/api.server"
 import { pairSlug, targetsFor } from "@/lib/convert/formats"
-import { findPairPage, PAIR_PAGES } from "@/lib/convert/pair-pages"
-import { siteName, siteUrl } from "@/lib/site"
+import { availablePairPages, findPairPage, PAIR_PAGES } from "@/lib/convert/pair-pages"
+import { pageMetadata, siteName, siteUrl } from "@/lib/site"
 
 type Props = { params: Promise<{ par: string }> }
 
@@ -20,11 +21,11 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const pair = findPairPage((await params).par)
     if (!pair) return {}
-    return {
+    return pageMetadata({
         title: `Converter ${pair.from} para ${pair.to}`,
         description: pair.lead,
-        alternates: { canonical: `/converter/${pairSlug(pair.from, pair.to)}` },
-    }
+        path: `/converter/${pairSlug(pair.from, pair.to)}`,
+    })
 }
 
 /**
@@ -96,6 +97,7 @@ export default async function ConverterPairPage({ params }: Props) {
                     ))}
                 </dl>
             </section>
+            <PairLinks pairs={availablePairPages(matrix)} current={pair} />
         </AppMain>
     )
 }

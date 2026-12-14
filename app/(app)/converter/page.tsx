@@ -2,17 +2,15 @@ import type { Metadata } from "next"
 
 import { AppMain } from "@/components/app-main"
 import { Converter } from "@/components/convert/converter"
+import { PairLinks } from "@/components/convert/pair-links"
 import { getConversionFormats } from "@/lib/api.server"
-import { siteName, siteUrl } from "@/lib/site"
+import { availablePairPages } from "@/lib/convert/pair-pages"
+import { pageMetadata, siteName, siteUrl } from "@/lib/site"
 
 const description =
     "Converta vídeos e imagens para outro formato: MOV para MP4, HEIC para JPG, vídeo para GIF ou MP3. O Proteu reconhece o arquivo e mostra só os formatos que funcionam com ele."
 
-export const metadata: Metadata = {
-    title: "Converter vídeo e imagem",
-    description,
-    alternates: { canonical: "/converter" },
-}
+export const metadata: Metadata = pageMetadata({ title: "Converter vídeo e imagem", description, path: "/converter" })
 
 const jsonLd = {
     "@context": "https://schema.org",
@@ -41,6 +39,7 @@ export default async function ConverterPage() {
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
             />
             <Converter matrix={matrix} />
+            <PairLinks pairs={availablePairPages(matrix)} />
         </AppMain>
     )
 }

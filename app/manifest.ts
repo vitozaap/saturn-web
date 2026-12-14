@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
 
+import { siteDescription } from "@/lib/site";
+
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Proteu",
     short_name: "Proteu",
-    description:
-      "Converta, comprima, recorte e redimensione seus vídeos em um só lugar.",
+    description: siteDescription,
     lang: "pt-BR",
     start_url: "/",
     display: "standalone",

@@ -1,5 +1,5 @@
-import { pairSlug, type FormatPairValue } from "@/lib/convert/formats"
-import type { MediaFormat } from "@/lib/types"
+import { pairSlug, targetsFor, type FormatPairValue } from "@/lib/convert/formats"
+import type { ConversionFormat, MediaFormat } from "@/lib/types"
 
 /**
  * The curated /converter/[par] pages (plan §10, P-17): the C01 shortcuts plus
@@ -188,4 +188,9 @@ export const PAIR_PAGES: PairPage[] = [
 
 export function findPairPage(slug: string): PairPage | undefined {
     return PAIR_PAGES.find((pair) => pairSlug(pair.from, pair.to) === slug)
+}
+
+/** The curated pairs the API still converts: a dropped pair is a 404, so nothing links to it or lists it. */
+export function availablePairPages(matrix: ConversionFormat[]): PairPage[] {
+    return PAIR_PAGES.filter(({ from, to }) => targetsFor(matrix, from).includes(to))
 }

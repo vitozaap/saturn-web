@@ -9,13 +9,14 @@ import { Alert, AlertContent, AlertDescription, AlertTitle } from "@/components/
 import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
+import { pageMetadata } from "@/lib/site"
 
-export const metadata: Metadata = {
-    title: "Formatos",
+export const metadata: Metadata = pageMetadata({
+    title: "Formatos aceitos",
     description:
         "MP4, MOV, WEBM, MKV e AVI até 500 MB. A compressão mantém o formato; o conversor troca vídeo e imagem de formato.",
-    alternates: { canonical: "/formats" },
-}
+    path: "/formats",
+})
 
 const FORMATS = [
     { ext: ".mp4", name: "MP4", description: "Roda em todo lugar: celular, web, WhatsApp, TV.", common: true },
