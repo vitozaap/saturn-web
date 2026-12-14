@@ -14,7 +14,7 @@ import { pageMetadata } from "@/lib/site"
 export const metadata: Metadata = pageMetadata({
     title: "Formatos aceitos",
     description:
-        "MP4, MOV, WEBM, MKV e AVI até 500 MB. A compressão mantém o formato; o conversor troca vídeo e imagem de formato.",
+        "MP4, MOV, WEBM, MKV e AVI até 500 MB. A compressão entrega MP4, que abre em qualquer lugar; o conversor troca vídeo e imagem de formato.",
     path: "/formats",
 })
 
@@ -42,7 +42,7 @@ export default function Formats() {
                                 <br className="hidden md:block" /> no Proteu.
                             </>
                         }
-                        lead="Os formatos de vídeo mais comuns, até 500 MB. Hoje o resultado sai no mesmo formato que entrou, só que mais leve."
+                        lead="Os formatos de vídeo mais comuns, até 500 MB. A compressão entrega o vídeo em MP4, o formato que abre em qualquer celular, computador e no WhatsApp."
                     >
                         {/* On phones the stats sit right under the lead, without the rule. */}
                         <div className="mt-6 flex gap-8 @4xl:mt-10 @4xl:gap-10 @4xl:border-t @4xl:pt-6">
@@ -59,7 +59,7 @@ export default function Formats() {
                             <Stat
                                 className="p-0 md:p-0"
                                 label="Saída"
-                                value="mesmo formato"
+                                value="MP4"
                                 caption={
                                     <Link
                                         href="/converter"

@@ -74,3 +74,4 @@ Para relacionar mudanças a variações de desempenho. Uma linha por deploy que 
 | 2026-12-09 | robots, sitemap, canonicals, noindex em auth/histórico, JSON-LD | todas | #42, #43 |
 | 2026-12-13 | `www` → apex (redirect 301 no Cloudflare) | todas | — (infra) |
 | 2026-12-13 | Title/description da home focados em "comprimir vídeo"; OG/Twitter por página; seção "Conversões" linkando os pares; 404 em pt-BR; sitemap sem `lastmod` e filtrado pela API | `/`, `/converter`, pares, `/help`, `/formats` | feat/seo-foundations |
+| 2026-12-14 | Home ganha seções "Níveis de compressão" e "Perguntas" (~240 → ~450 palavras); `/formats` corrige a saída da compressão (MP4, não "mesmo formato") | `/`, `/formats` | feat/seo-home-content |
