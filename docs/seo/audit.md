@@ -122,6 +122,7 @@ Nenhum. Rastreamento e indexação das páginas principais funcionam.
 **P2-7. Sem analytics de produto.** Impossível medir uso da ferramenta por landing page (Fase 8 do plano).
 
 **P2-8. Guarda de preview do robots depende de Vercel.** `app/robots.ts` só bloqueia previews se `VERCEL_ENV === "preview"`. A produção está no Railway; se houver ambientes de preview/staging lá com domínio público, eles seriam indexáveis. Confirmar se existem.
+- Resolvido em 2026-12-14: a Vercel foi abandonada; `robots.ts` só permite indexação no ambiente `production` do Railway (`RAILWAY_ENVIRONMENT_NAME`), porque ambientes de PR copiam o `SITE_URL` de produção.
 
 ### P3 — Baixo
 
@@ -131,7 +132,7 @@ Nenhum. Rastreamento e indexação das páginas principais funcionam.
 - **P3-4.** Sem `Organization` (com logo) no JSON-LD. Pode ajudar o painel de marca; baixo impacto.
 - **P3-5.** Páginas de auth herdam a description da home. São `noindex`; sem impacto.
 - **P3-6.** Title de `/formats` ("Formatos · Proteu") genérico; algo como "Formatos de vídeo e imagem aceitos" descreve melhor.
-- **P3-7.** Documentação desatualizada: CLAUDE.md e `.env.example` dizem que a produção roda na Vercel.
+- **P3-7.** Documentação desatualizada: CLAUDE.md e `.env.example` dizem que a produção roda na Vercel. Resolvido em 2026-12-14.
 
 ## 5. Riscos técnicos
 
