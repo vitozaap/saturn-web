@@ -3,8 +3,11 @@ import type { MetadataRoute } from "next";
 import { siteUrl } from "@/lib/site";
 
 export default function robots(): MetadataRoute.Robots {
-  // Preview deployments must never be indexed (duplicate content of production).
-  if (process.env.VERCEL_ENV === "preview") {
+  // Only Railway's production environment is indexable. PR and other
+  // environments copy production's variables (SITE_URL included), so they
+  // would serve production's canonicals as duplicate content.
+  const railwayEnv = process.env.RAILWAY_ENVIRONMENT_NAME;
+  if (railwayEnv && railwayEnv !== "production") {
     return { rules: { userAgent: "*", disallow: "/" } };
   }
 

@@ -91,7 +91,7 @@ O app usa better-auth com **sessão anônima preguiçosa**: `ensureSession()` s�
 | Validação de mídia | [file-type](https://github.com/sindresorhus/file-type) (magic bytes no browser) |
 | Tema / feedback | [next-themes](https://github.com/pacocoursey/next-themes) (claro/escuro, segue o sistema) + [sonner](https://sonner.emilkowal.ski/) (toasts) |
 | Fontes | `next/font`: Geist (texto) e Geist Mono (números, tamanhos, rótulos) |
-| Deploy / CI | [Vercel](https://vercel.com/) (deploy via integração Git, só a partir da `main`) + [Vercel CI](https://vercel.com/docs/ci) (`lint` e `build` via Turborepo a cada push) |
+| Deploy | [Railway](https://railway.com/) (deploy a cada merge na `main`), atrás do [Cloudflare](https://www.cloudflare.com/) (DNS, proxy e redirect do `www`). Não há CI nos PRs: rode `npm run lint` e `npm run build` antes de abrir. |
 
 A cópia da UI é em **português**, com a voz do produto: "comprimir", "dar outra forma". O código e os comentários são em inglês.
 

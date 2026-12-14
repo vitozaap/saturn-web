@@ -60,5 +60,5 @@ Code, comments, commits, and CI are written in English. Docs under `docs/` and m
 ## Git workflow
 
 - Branch off `main`: `git fetch && git switch -c <type>/<short-name> origin/main` (`feat`, `fix`, `refactor`, `chore`, `docs`…). There is no `develop` branch.
-- When the work is finished, open **one** PR straight to `main`. Merging it is the release: `main` is what deploys (Vercel).
+- When the work is finished, open **one** PR straight to `main`. Merging it is the release: `main` is what deploys: Railway (service `proteu-frontend`, environment `production`) behind Cloudflare, which also redirects `www` to the apex. There is no CI on PRs: run `npm run lint` and `npm run build` before opening one.
 - Branch names, commit messages, and PR titles/descriptions are written in English, following [Conventional Commits](https://www.conventionalcommits.org/) (e.g. `feat:`, `fix:`, `refactor:`, `chore:`).
