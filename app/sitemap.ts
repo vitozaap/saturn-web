@@ -1,23 +1,25 @@
 import type { MetadataRoute } from "next";
 
+import { getConversionFormats } from "@/lib/api.server";
 import { pairSlug } from "@/lib/convert/formats";
-import { PAIR_PAGES } from "@/lib/convert/pair-pages";
+import { availablePairPages, PAIR_PAGES } from "@/lib/convert/pair-pages";
 import { siteUrl } from "@/lib/site";
 
-/** Public, indexable pages only. Auth screens and /history are noindex. */
-export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date();
+/**
+ * Public, indexable pages only. Auth screens and /history are noindex.
+ * No `lastModified`: a build date on every URL is not a real change date, and
+ * Google stops trusting the field once it sees that.
+ */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // A pair the API no longer converts is a 404, so it leaves the sitemap too.
+  // If the API is down, list them all rather than none.
+  const pairs = await getConversionFormats().then(availablePairPages, () => PAIR_PAGES);
 
   return [
-    { url: siteUrl, lastModified, changeFrequency: "weekly", priority: 1 },
-    { url: `${siteUrl}/converter`, lastModified, changeFrequency: "weekly", priority: 0.9 },
-    ...PAIR_PAGES.map(({ from, to }) => ({
-      url: `${siteUrl}/converter/${pairSlug(from, to)}`,
-      lastModified,
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
-    })),
-    { url: `${siteUrl}/help`, lastModified, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${siteUrl}/formats`, lastModified, changeFrequency: "monthly", priority: 0.8 },
+    { url: siteUrl },
+    { url: `${siteUrl}/converter` },
+    ...pairs.map(({ from, to }) => ({ url: `${siteUrl}/converter/${pairSlug(from, to)}` })),
+    { url: `${siteUrl}/help` },
+    { url: `${siteUrl}/formats` },
   ];
 }

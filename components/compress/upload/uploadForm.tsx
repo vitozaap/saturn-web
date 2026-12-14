@@ -26,7 +26,7 @@ export function IdleHero({ enter }: { enter: boolean }) {
     return (
         <ToolHero
             enter={enter}
-            eyebrow="Seu app de ferramentas de mídia"
+            eyebrow="Comprimir vídeo online"
             title={
                 <>
                     Dê outra <GestureWord animate={enter}>forma</GestureWord>

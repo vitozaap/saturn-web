@@ -17,6 +17,5 @@ export default function robots(): MetadataRoute.Robots {
       disallow: ["/api/", "/history"],
     },
     sitemap: `${siteUrl}/sitemap.xml`,
-    host: siteUrl,
   };
 }

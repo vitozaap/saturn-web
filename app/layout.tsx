@@ -5,7 +5,7 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner";
 import { MotionProvider } from "@/components/motion-provider";
-import { siteDescription as description, siteName, siteTitle, siteUrl } from "@/lib/site";
+import { siteDescription as description, openGraphBase, siteName, siteTitle, siteUrl } from "@/lib/site";
 
 const geistSans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
@@ -26,14 +26,11 @@ export const metadata: Metadata = {
     "comprimir mp4",
     "converter vídeo",
   ],
-  robots: { index: true, follow: true },
   // Search Console "HTML tag" verification. Unneeded if the property was
   // verified via DNS; set GOOGLE_SITE_VERIFICATION to the content="" value.
   verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
   openGraph: {
-    type: "website",
-    siteName,
-    locale: "pt_BR",
+    ...openGraphBase,
     title: siteTitle,
     description,
   },
