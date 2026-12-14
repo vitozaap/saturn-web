@@ -60,8 +60,9 @@ Use só isto nas descrições. Tudo foi conferido no código em 2026-12-14.
 
 - Ícone: `docs/brand/app-icon-1024.png`
 - Avatar: `docs/brand/avatar-800.png`
-- Banner/capa: `docs/brand/banner-1500x500.png`
-- OG / galeria: `docs/brand/og-light.png`, `docs/brand/og-dark.png`
+- Banner/capa: `docs/brand/banner-1500x500.png` (pt) · **`docs/brand/banner-1500x500-en.png` (en)**
+- OG / galeria: `docs/brand/og-light.png`, `docs/brand/og-dark.png` (pt) · **`docs/brand/og-light-en.png`, `docs/brand/og-dark-en.png` (en)**
+- Para Product Hunt, AlternativeTo, Uneed e Peerlist use as versões **en**. Elas saem dos frames "· EN" da página "Proteu — Marca & Social" no Doop (`hLcPE-LTNr`): "Give your videos a new shape.", sem citar recortar/redimensionar (ainda em breve).
 - Screenshots: tirar da produção (home com os níveis, conversor com formatos, tela "Comprimindo" com %, tela pronta). Ainda não existem no repo.
 
 ## 3. Plataformas — passo a passo
