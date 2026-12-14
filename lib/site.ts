@@ -13,7 +13,7 @@ export const siteTitle = "Proteu · Comprimir e converter vídeo online";
 
 /** Only what works today: recortar and redimensionar are still "em breve". */
 export const siteDescription =
-  "Comprima e converta vídeos e imagens online, sem instalar nada. Até 500 MB por arquivo, sem criar conta.";
+  "Comprima e converta vídeos e imagens online, grátis e sem instalar nada. Até 500 MB por arquivo, sem criar conta.";
 
 /** The Open Graph fields every page shares; pages add title, description and url. */
 export const openGraphBase = {
