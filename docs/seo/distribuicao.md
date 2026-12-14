@@ -19,8 +19,10 @@ Use só isto nas descrições. Tudo foi conferido no código em 2026-12-14.
 | Conta | opcional; com conta, histórico para baixar de novo | `/history` |
 | Em breve | recortar, redimensionar, comprimir imagem | `/help` |
 | Idioma | português (Brasil) | — |
+| Preço | **gratuito** (decidido em 2026-12-14), com ou sem conta | `offers` no JSON-LD da home, FAQ "É grátis?" |
+| Redes sociais | nenhuma (2026-12-14) | — |
 
-**Não afirmar:** "grátis" (o modelo de preço não está decidido — confirmar antes), "sem perda de qualidade", "processado no seu navegador", "sem marca d'água" como slogan, números de redução de tamanho, quantidade de usuários.
+**Não afirmar:** "Grátis · rápido · sem marca d'água" como slogan (pode dizer que é gratuito, só não como esse bordão), "sem perda de qualidade", "processado no seu navegador", "sem marca d'água" como slogan, números de redução de tamanho, quantidade de usuários.
 
 ## 2. Textos prontos
 
@@ -32,51 +34,87 @@ Use só isto nas descrições. Tudo foi conferido no código em 2026-12-14.
 
 ### Descrição curta (até ~160 caracteres)
 
-- **pt:** Comprima vídeos de até 500 MB e converta vídeo, imagem e áudio entre formatos. Sem instalar nada e sem criar conta.
-- **en:** Compress videos up to 500 MB and convert video, image and audio between formats. Nothing to install, no account needed.
+- **pt:** Comprima vídeos de até 500 MB e converta vídeo, imagem e áudio entre formatos. Gratuito, sem instalar nada e sem criar conta.
+- **en:** Compress videos up to 500 MB and convert video, image and audio between formats. Free, nothing to install, no account needed.
 
 ### Descrição longa (pt)
 
 > O Proteu é um app web para dar outra forma aos seus arquivos de mídia. Envie um vídeo de até 500 MB, escolha um dos três níveis de compressão (LOW até 720p, MID até 1080p, HIGH na resolução original) e baixe um MP4 mais leve, com o progresso real da compressão na tela. O conversor reconhece o arquivo e mostra só os formatos que funcionam com ele: MOV para MP4, vídeo para GIF ou MP3, HEIC para JPG, PNG para WEBP e outros.
 >
-> Não precisa instalar nada nem criar conta. O processamento acontece na nuvem, e o original e o resultado são apagados depois de 24 horas. Com conta, seus arquivos ficam no histórico para baixar de novo. Recortar e redimensionar vídeos chegam em breve.
+> É gratuito e não precisa instalar nada nem criar conta. O processamento acontece na nuvem, e o original e o resultado são apagados depois de 24 horas. Com conta, seus arquivos ficam no histórico para baixar de novo. Recortar e redimensionar vídeos chegam em breve.
 
 ### Descrição longa (en) — Product Hunt, AlternativeTo, Uneed, Peerlist
 
 > Proteu is a web app for reshaping media files, built for Portuguese speakers. Upload a video up to 500 MB, pick one of three compression levels (LOW up to 720p, MID up to 1080p, HIGH at the original resolution) and download a lighter MP4, with real compression progress on screen. The converter detects the file and only offers formats that work with it: MOV to MP4, video to GIF or MP3, HEIC to JPG, PNG to WEBP and more.
 >
-> Nothing to install and no account needed. Files are processed in the cloud, and both the original and the result are deleted after 24 hours. With an account, your files stay in your history to download again. Trimming and resizing are coming next.
+> It's free, with nothing to install and no account needed. Files are processed in the cloud, and both the original and the result are deleted after 24 hours. With an account, your files stay in your history to download again. Trimming and resizing are coming next.
 
 ### Categorias e tags
 
 - Categorias: Video tools / Productivity / File converter / Web app.
 - Tags: video compressor, video converter, compress mp4, mov to mp4, heic to jpg, file converter, brazilian portuguese.
 - Plataformas: Web (desktop e celular).
+- Preço / licença: Free (gratuito); proprietário (não é open source).
 
 ### Imagens
 
 - Ícone: `docs/brand/app-icon-1024.png`
 - Avatar: `docs/brand/avatar-800.png`
-- Banner/capa: `docs/brand/banner-1500x500.png`
-- OG / galeria: `docs/brand/og-light.png`, `docs/brand/og-dark.png`
+- Banner/capa: `docs/brand/banner-1500x500.png` (pt) · **`docs/brand/banner-1500x500-en.png` (en)**
+- OG / galeria: `docs/brand/og-light.png`, `docs/brand/og-dark.png` (pt) · **`docs/brand/og-light-en.png`, `docs/brand/og-dark-en.png` (en)**
+- Para Product Hunt, AlternativeTo, Uneed e Peerlist use as versões **en**. Elas saem dos frames "· EN" da página "Proteu — Marca & Social" no Doop (`hLcPE-LTNr`): "Give your videos a new shape.", sem citar recortar/redimensionar (ainda em breve).
 - Screenshots: tirar da produção (home com os níveis, conversor com formatos, tela "Comprimindo" com %, tela pronta). Ainda não existem no repo.
 
-## 3. Plataformas
+## 3. Plataformas — passo a passo
 
-Ordem sugerida: as de menor esforço e público mais próximo primeiro. Antes de cada uma, ler as regras atuais.
+Regras e preços mudam: confira a página oficial de cada uma no dia. Use o link canônico `https://proteu.pro` em todas. Sem redes sociais, os campos de Twitter/LinkedIn ficam vazios. Faça uma por vez e anote na tabela da seção 4.
 
-| # | Plataforma | Por quê | O que preparar | Status |
-| --- | --- | --- | --- | --- |
-| 1 | AlternativeTo | Página de alternativa para ferramentas que as pessoas já procuram; link estável | Descrição en, tags, ícone, screenshots; listar como alternativa de compressores/conversores online conhecidos que o Proteu de fato substitui | a fazer |
-| 2 | Uneed | Diretório de produtos com fila de lançamento | Tagline, descrição en, ícone, screenshots | a fazer |
-| 3 | Peerlist | Perfil do criador + projeto | Projeto com link canônico e descrição | a fazer |
-| 4 | Product Hunt | Descoberta; lançamento é evento único | Galeria (3–5 imagens), primeiro comentário do criador, data escolhida; só lançar quando a página estiver redonda | planejar |
-| 5 | SourceForge | Avaliar: o foco é software para baixar/open source; pode não se aplicar a um app web fechado | Ler critérios antes | avaliar |
+### 3.1 AlternativeTo (primeiro: menor esforço, link estável)
 
-Brasil (português), mais próximos do público:
+1. Crie uma conta em alternativeto.net.
+2. Menu do usuário → sugerir um app novo ("Suggest new application").
+3. Preencha: nome **Proteu**; site `https://proteu.pro`; plataforma **Online / Web**; licença **Free** + **Proprietary**; descrição longa (en); tags da seção 2; ícone 1024; 3–4 screenshots.
+4. Envie. A moderação revisa à mão e recusa bastante; descrição clara e screenshots reais ajudam.
+5. Depois de aprovado, abra as páginas de 2–3 ferramentas que o Proteu realmente substitui (compressores/conversores de vídeo online) → "Contribute to this page" → "Suggest Alternatives" → Proteu. Só onde a troca faz sentido.
 
-- Comunidades de dev/design brasileiras (ex.: TabNews) — postar só como conteúdo útil (como o Proteu funciona por dentro, ffmpeg, presets), nunca como anúncio.
-- Blogs e newsletters de produtividade, fotografia, edição de vídeo e marketing digital: oferecer um tutorial real (ex.: "como mandar vídeo grande no WhatsApp") que cite o Proteu em contexto.
+Fontes: [FAQ do AlternativeTo](https://alternativeto.net/faq), [termos](https://alternativeto.net/terms/).
+
+### 3.2 Uneed (fila gratuita, longa)
+
+1. Crie uma conta em uneed.best (a central de ajuda diz que é necessária).
+2. "Submit" → nome, URL, tagline (en), descrição longa (en), ícone, imagens.
+3. Escolha a **fila gratuita**: o Uneed marca a data de lançamento, semanas à frente (fontes falam em 30 a 50+ dias). Opções pagas adiantam a data — não precisa.
+4. No dia, a página precisa de votos para continuar publicada (fontes citam ~10 votos para ficar no ar e mais para o link contar). Compartilhe com quem realmente usa, sem pedir voto em massa.
+
+Fontes: [como enviar o primeiro produto](https://uneed.hc.ferndesk.com/how-to-submit-your-first-product-1351h), [estratégias de lançamento](https://uneed.hc.ferndesk.com/launch-strategies-c3v8k).
+
+### 3.3 Peerlist (lançamento às segundas)
+
+1. Crie seu perfil pessoal em peerlist.io e **verifique o perfil** (obrigatório para lançar).
+2. Aba **Work** do perfil → adicionar projeto: nome, tagline, capa (`docs/brand/banner-1500x500.png` ou OG), tags, descrição e link `https://proteu.pro`. Preencha 100%: projeto incompleto não pode ser lançado.
+3. Numa **segunda-feira**, em peerlist.io/launchpad → "Launch" → escolha o Proteu → "Launch Project".
+4. Responda os comentários da semana. Tolerância zero a spam.
+
+Fontes: [como lançar no Launchpad](https://help.peerlist.io/individual/launchpad/how-to-launch-a-project-on-peerlist-launchpad), [regras](https://help.peerlist.io/individual/launchpad/guidelines-faqs).
+
+### 3.4 Product Hunt (por último, com calma)
+
+1. Crie uma conta **pessoal** (contas de empresa não postam) e complete o onboarding. Use a conta por alguns dias antes (comente, siga produtos): contas novas têm menos alcance.
+2. Leia o [Launch Guide](https://www.producthunt.com/launch/preparing-for-launch) oficial.
+3. "Post" (canto superior direito) → cole `https://proteu.pro` → nome, tagline (en, curta), descrição, tópicos (Video, Productivity, Web App), thumbnail (ícone), galeria com 3–5 imagens e um primeiro comentário seu contando por que fez o Proteu.
+4. **Agende** para uma terça a quinta; o dia vira à 00:00 PST (05:00 em Brasília).
+5. No dia: responda todos os comentários. **Não peça votos** diretamente (é contra as regras); peça para as pessoas visitarem e comentarem.
+
+Fontes: [como postar](https://help.producthunt.com/posting/how-to-post-a-product), [FAQ de lançamento](https://www.producthunt.com/launch/faqs).
+
+### 3.5 Brasil
+
+- **TabNews**: escreva um post útil (como o Proteu comprime vídeo com ffmpeg, por que os níveis limitam a resolução, o que aprendeu) com o link no texto. Nunca só anúncio.
+- Blogs/newsletters de produtividade, edição de vídeo e marketing: ofereça um tutorial real (ex.: mandar vídeo grande no WhatsApp) que use o Proteu em contexto.
+
+### 3.6 SourceForge
+
+Avaliar antes: é focado em software para baixar e open source. Para um app web fechado, provavelmente não vale.
 
 ## 4. Depois de cada cadastro
 
@@ -90,5 +128,5 @@ Brasil (português), mais próximos do público:
 
 ## 5. Pendências
 
-- Definir o modelo de preço (ou deixar claro que é gratuito, se for) antes de cadastrar: todos os diretórios perguntam.
-- Se houver perfis oficiais do Proteu em redes sociais, listar aqui: viram `sameAs` num `Organization` JSON-LD na home, o que ajuda o Google a ligar a marca ao site.
+- Não há redes sociais. O `Organization` JSON-LD da home já existe (nome, URL, logo); se um perfil oficial for criado, adicionar `sameAs` com a URL dele.
+- Screenshots para os cadastros: tirar da produção (home com níveis, conversor, "Comprimindo" com %, tela pronta).

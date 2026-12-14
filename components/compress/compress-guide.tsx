@@ -53,10 +53,15 @@ const FAQ: { question: string; answer: React.ReactNode }[] = [
         answer: "O vídeo sobe para a nuvem, é comprimido lá e fica disponível para baixar por 24 horas. Depois disso, o original e o resultado são apagados.",
     },
     {
+        question: "É grátis?",
+        answer: "Sim. Comprimir e converter não custam nada, com ou sem conta.",
+    },
+    {
         question: "Preciso instalar algo ou criar conta?",
         answer: (
             <>
-                Não. Funciona no navegador do celular ou do computador, com vídeos de até 500 MB.{" "}
+                Não. Funciona no navegador do celular ou do computador, com vídeos de até 500 MB. A conta é opcional e
+                guarda seus arquivos no histórico.{" "}
                 <Link href="/formats" className={inlineLink}>
                     Veja os formatos aceitos
                 </Link>
