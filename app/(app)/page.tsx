@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { AppMain } from "@/components/app-main";
+import { CompressGuide } from "@/components/compress/compress-guide";
 import { Uploader } from "@/components/compress/upload/uploader/uploader";
 import { pageMetadata, siteName, siteUrl } from "@/lib/site";
 
@@ -41,6 +42,7 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <Uploader />
+      <CompressGuide />
     </AppMain>
   );
 }
