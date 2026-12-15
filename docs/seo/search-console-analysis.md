@@ -65,6 +65,26 @@ O GSC omite consultas anônimas/raras: a soma das consultas (38) é menor que o 
 | Primeiros cadastros em diretórios (Fase 6) para sinais de marca | Leitura 2 | P2 |
 | Repetir esta exportação em **2027-01-13** (≥ 4 semanas de dados) e comparar períodos equivalentes | §8.3 do plano | — |
 
+## 5.1 Indexação — 2026-12-15
+
+Exportação "Rastreada, mas não indexada no momento" (todas as páginas conhecidas): **5 URLs**, todas rastreadas em **2026-12-12**.
+
+| URL | Último rastreamento |
+| --- | --- |
+| `/converter/mov-para-mp4` | 2026-12-12 |
+| `/converter/mp4-para-mp3` | 2026-12-12 |
+| `/converter/webp-para-jpg` | 2026-12-12 |
+| `/converter/jpg-para-png` | 2026-12-12 |
+| `/converter/webm-para-mp4` | 2026-12-12 |
+
+Leitura:
+
+- O rastreamento foi **antes** do deploy de 2026-12-14 que deu links internos aos pares (seção "Conversões"). O Google avaliou as páginas órfãs, com pouco texto próprio além da UI do conversor, repetida em todas.
+- É comum em site novo e sem autoridade: o Google rastreia e adia a indexação. Não é erro técnico (status 200, canonical própria, sem `noindex`).
+- Ação agora: pedir indexação dessas 5 (Inspeção de URL) e esperar o recrawl com os links novos. **Não** reescrever as páginas antes disso (§8.2-D do plano: não mexer sem dado).
+- Se continuarem fora depois de ~2 semanas do recrawl: dar a cada par conteúdo próprio e verificável, a partir das receitas do worker (`worker/src/jobs/convert/recipes.ts`): como fica o arquivo (codec, resolução, áudio, qualidade), quando usar cada formato e limites reais (ex.: GIF só os primeiros 15 s, 12 fps, até 480 px).
+- Falta o restante do relatório **Páginas** (quantas estão indexadas e outros motivos de exclusão das outras 11 URLs).
+
 ## 6. Registro de alterações
 
 Para relacionar mudanças a variações de desempenho. Uma linha por deploy que afete SEO.
